@@ -116,6 +116,21 @@ function mioritaServerPlugin(): Plugin {
         });
       });
     },
+    closeBundle() {
+      const distDir = resolve(__dirname, 'dist');
+      const assetsDir = resolve(distDir, 'assets');
+      if (!fs.existsSync(assetsDir)) return;
+      const assets = fs
+        .readdirSync(assetsDir)
+        .filter((f) => fs.statSync(resolve(assetsDir, f)).isFile())
+        .sort()
+        .map((f) => `/assets/${f}`);
+      fs.writeFileSync(
+        resolve(distDir, 'precache-manifest.json'),
+        JSON.stringify(assets, null, 2) + '\n',
+        'utf-8'
+      );
+    },
   };
 }
 

@@ -68,6 +68,7 @@ export const POSSESSIVE_ITEMS: PossessiveItem[] = [
 export class FantanaPosesivelorStation {
   private currentIndex = 0;
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isAdvancing = false;
   private onStateChange: (state: { prompt: string; score: number }) => void;
@@ -203,7 +204,7 @@ export class FantanaPosesivelorStation {
 
       this.speak(item.fullSentence);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         this.currentIndex++;
         this.render(container);
       }, 1000);
@@ -211,7 +212,7 @@ export class FantanaPosesivelorStation {
       // Socratic Nudge
       sound.playGentleNudge();
       btn.classList.add('shake');
-      setTimeout(() => btn.classList.remove('shake'), 450);
+      this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       this.onStateChange({
         prompt: `Aproape! ${item.hint}`,
@@ -250,5 +251,18 @@ export class FantanaPosesivelorStation {
       this.currentIndex = 0;
       this.render(container);
     });
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

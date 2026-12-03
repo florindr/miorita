@@ -4,6 +4,8 @@
 import { STARTER_MOTIFS, renderMotifSVG } from '../motifs/motifRenderer';
 import { sound } from '../audio/synth';
 import { GrammarProficiencyStore, CUMULATIVE_NUGGET_LADDER } from '../storage/grammarProficiencyStore';
+import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 
 export class StanaMioriteiStation {
   private totalStitches: number;
@@ -16,6 +18,7 @@ export class StanaMioriteiStation {
     const rows = Math.min(12, Math.floor(this.totalStitches / 15) + 3);
     const unlockedCount = Math.min(STARTER_MOTIFS.length, Math.floor(this.totalStitches / 20) + 1);
     const spiral = GrammarProficiencyStore.getSpiralState();
+    const childName = FamilyAuth.getActiveProfile().name || 'Copil';
 
     container.innerHTML = `
       <section style="max-width: 720px; margin: 12px auto; background: #FFFDF9; border: 2px solid var(--linen-dark); border-radius: 20px; padding: 26px 28px; box-shadow: 0 8px 28px rgba(62, 42, 30, 0.06); display: flex; flex-direction: column; gap: 22px;">
@@ -23,7 +26,7 @@ export class StanaMioriteiStation {
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px;">
           <div>
             <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">
-              🧵 Covorul lui Tudor
+              🧵 Covorul lui ${escapeHtml(childName)}
             </h2>
             <p style="font-size: 13px; color: #7C6A58; margin: 2px 0 0 0;">
               Fiecare pepită învățată adaugă fire și motive tradiționale în covorul tău!
@@ -151,6 +154,8 @@ export class StanaMioriteiStation {
       });
     });
   }
+
+  public destroy(): void {}
 }
 
 export interface FolkBadge {
@@ -167,5 +172,5 @@ export const FOLK_BADGES: FolkBadge[] = [
   { id: 'vanator', icon: '🦅', title: 'Vânătorul Iscusit', desc: 'Englezisme vânate și înlocuite', requiredStitches: 40 },
   { id: 'podar', icon: '🪵', title: 'Meșterul Podului', desc: 'Stăpânirea formelor „casa bunicii”', requiredStitches: 60 },
   { id: 'clitic', icon: '⛰️', title: 'Ecoul Carpaților', desc: 'Dublarea pronumelor cu «pe»', requiredStitches: 80 },
-  { id: 'boier', icon: '👑', title: 'Boierul Vorbelor Curate', desc: 'Peste 100 de ochiuri de lăvicer', requiredStitches: 100 }
+  { id: 'boier', icon: '👑', title: 'Boierul Vorbelor Curate', desc: 'Peste 100 de ochiuri de lăvicer', requiredStitches: 100  },
 ];

@@ -26,6 +26,7 @@ export class PodulCuiStation {
   private currentIndex = 0;
   private usedItemIds: string[] = [];
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isRoundComplete = false;
   private currentOptions: string[] = [];
@@ -325,7 +326,7 @@ export class PodulCuiStation {
 
       this.speak(fullPhrase);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         if (this.currentIndex >= this.currentBatch.length - 1) {
           this.isRoundComplete = true;
         } else {
@@ -344,7 +345,7 @@ export class PodulCuiStation {
 
       AdaptiveEngine.recordAttempt(profileId, 'cui', false);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         dropZone.classList.remove('shake');
         dropZone.textContent = '?';
         dropZone.style.color = 'var(--gen-neutru)';
@@ -355,5 +356,18 @@ export class PodulCuiStation {
         score: this.score,
       });
     }
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

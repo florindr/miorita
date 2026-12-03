@@ -3,7 +3,8 @@
 // Allows choosing either the Daily Quick Quest (5 prioritized items) or any of the 10 Quest Sets (10 items each).
 
 import { sound } from '../audio/synth';
-import { recordSrsAttempt } from '../storage/srs';
+import { getDueCards, getSrsCards, recordSrsAttempt } from '../storage/srs';
+import { FamilyAuth } from '../auth/familyAuth';
 import { getCaietEntries } from '../components/caietulLuiTata';
 import { QUEST_SETS, type QuestQuestion } from '../content/questSets';
 import { shuffleArray } from '../utils/shuffle';
@@ -18,6 +19,7 @@ export class AntrenamentulZileiStation {
   private sessionScore = 0;
   private selectedSet: number | 'daily' = 'daily';
   private isAdvancing = false;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor(
     onStateChange: (state: { prompt: string; score: number }) => void,
@@ -57,9 +59,28 @@ export class AntrenamentulZileiStation {
         });
       });
 
-      // 2. Fill remainder up to 5 items with Set 1 questions
-      const fillers = QUEST_SETS[0].questions.slice(0, 5 - dynamicItems.length);
-      this.items = [...dynamicItems, ...fillers].map((q) => ({
+      // 2. Prioritize due Leitner SRS cards across all 10 Quest Sets
+      const allQuestQuestions = QUEST_SETS.flatMap((s) => s.questions);
+      const byId = new Map<string, QuestQuestion>(allQuestQuestions.map((q) => [q.id, q]));
+      const usedIds = new Set(dynamicItems.map((d) => d.id));
+      const srsDueItems: QuestQuestion[] = [];
+      for (const card of getDueCards()) {
+        if (dynamicItems.length + srsDueItems.length >= 5) break;
+        const match = byId.get(card.id);
+        if (match && !usedIds.has(match.id)) {
+          srsDueItems.push(match);
+          usedIds.add(match.id);
+        }
+      }
+
+      // 3. Fill remaining slots up to 5 with unstudied/fresh questions across sets
+      const knownCards = getSrsCards();
+      const unseen = allQuestQuestions.filter((q) => !usedIds.has(q.id) && !knownCards[q.id]);
+      const fallbackPool = unseen.length > 0 ? unseen : allQuestQuestions.filter((q) => !usedIds.has(q.id));
+      const needed = Math.max(0, 5 - dynamicItems.length - srsDueItems.length);
+      const fillers = fallbackPool.slice(0, needed);
+
+      this.items = [...dynamicItems, ...srsDueItems, ...fillers].map((q) => ({
         ...q,
         options: shuffleArray(q.options)
       }));
@@ -179,10 +200,12 @@ export class AntrenamentulZileiStation {
             score: this.sessionScore
           });
 
-          setTimeout(() => {
+          const t = setTimeout(() => {
+            this.pendingTimers.delete(t);
             this.currentIndex++;
             this.render(container);
           }, 950);
+          this.pendingTimers.add(t);
         } else {
           sound.playGentleNudge();
           btn.style.borderColor = '#C0292B';
@@ -215,7 +238,7 @@ export class AntrenamentulZileiStation {
     const setName = currentSetMeta ? currentSetMeta.title : 'Antrenamentul Zilnic';
 
     this.onStateChange({
-      prompt: `🎉 <strong>Bravo, Tudor!</strong> Ai terminat ${setName}! Ai adăugat ${this.correctCount} ochiuri de aur pe covor!`,
+      prompt: `🎉 <strong>Bravo, ${escapeHtml(FamilyAuth.getActiveProfile().name)}!</strong> Ai terminat ${escapeHtml(setName)}! Ai adăugat ${this.correctCount} ochiuri de aur pe covor!`,
       score: this.sessionScore
     });
 
@@ -273,5 +296,10 @@ export class AntrenamentulZileiStation {
       sound.playWoodenTap();
       this.onFinished();
     });
+  }
+
+  public destroy(): void {
+    for (const t of this.pendingTimers) clearTimeout(t);
+    this.pendingTimers.clear();
   }
 }

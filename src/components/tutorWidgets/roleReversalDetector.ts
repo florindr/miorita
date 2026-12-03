@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../utils/html';
+import { FamilyAuth } from '../../auth/familyAuth';
 // src/components/tutorWidgets/roleReversalDetector.ts — W4: Profesorul Tudor (FR-TUT-006)
 // Role-reversal empowerment widget: Miorița makes a silly English-interference mistake on purpose,
 // and Tudor taps the funny word(s) to catch and fix Miorița's error for double golden stitches!
@@ -76,7 +77,7 @@ export class RoleReversalDetectorWidget {
     this.container.innerHTML = `
       <div class="tutor-widget-card tutor-widget-profesor" data-widget="RoleReversalDetector">
         <div class="tutor-widget-header">
-          <span class="tutor-widget-badge">🎓 Profesorul Tudor · Prinde greșeala Mioriței!</span>
+          <span class="tutor-widget-badge">🎓 Profesorul ${escapeHtml(FamilyAuth.getActiveProfile().name || 'Mic')} · Prinde greșeala Mioriței!</span>
           <span class="tutor-widget-reward">
             ${this.caught ? '🌟🌟 +4 Ochiuri de Aur (Premiu Dublu)!' : 'Atinge cuvântul năstrușnic!'}
           </span>

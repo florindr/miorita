@@ -25,6 +25,7 @@ export class VanatorulDeEnglezismeStation {
   private currentIndex = 0;
   private usedItemIds: string[] = [];
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isRoundComplete = false;
   private currentOptions: string[] = [];
@@ -310,7 +311,7 @@ export class VanatorulDeEnglezismeStation {
 
       this.speak(item.authenticRom);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         if (this.currentIndex >= this.currentBatch.length - 1) {
           this.isRoundComplete = true;
         } else {
@@ -324,7 +325,7 @@ export class VanatorulDeEnglezismeStation {
       // Socratic Nudge
       sound.playGentleNudge();
       btnElement.classList.add('shake');
-      setTimeout(() => btnElement.classList.remove('shake'), 450);
+      this.scheduleTimeout(() => btnElement.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'englezisme', false);
       this.onStateChange({
@@ -332,5 +333,18 @@ export class VanatorulDeEnglezismeStation {
         score: this.score,
       });
     }
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

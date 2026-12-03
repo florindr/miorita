@@ -3,6 +3,7 @@
 // Conforms to requirements.md (FR-FB-001..004, NFR-UX-002: ADHD session contract)
 
 import { sound } from '../audio/synth';
+import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
 
 function sanitizeInlineHtml(raw: string): string {
@@ -36,12 +37,19 @@ export class MioritaHud {
   private currentSpeech = '';
   private currentBridge = '';
 
-  private readonly cheerQuotes = [
-    'Bravo, Tudor! Limba română se așază frumos în mintea ta.',
-    'Minunat! Încă o cusătură adăugată pe covorul tău mioritic.',
-    'Tare bine ai potrivit cuvântul! Sună exact ca acasă la bunici.',
-    'Ai o ureche grozavă pentru vorba curată românească!',
-  ];
+  private getActiveChildName(): string {
+    return escapeHtml(FamilyAuth.getActiveProfile().name || 'prietene');
+  }
+
+  private getCheerQuotes(): string[] {
+    const childName = this.getActiveChildName();
+    return [
+      `Bravo, ${childName}! Limba română se așază frumos în mintea ta.`,
+      'Minunat! Încă o cusătură adăugată pe covorul tău mioritic.',
+      'Tare bine ai potrivit cuvântul! Sună exact ca acasă la bunici.',
+      'Ai o ureche grozavă pentru vorba curată românească!',
+    ];
+  }
 
   constructor(options: MioritaHudOptions = {}) {
     this.isMinimized =
@@ -50,7 +58,7 @@ export class MioritaHud {
 
     this.currentSpeech =
       options.initialPrompt ||
-      'Bună, Tudor! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!';
+      `Bună, ${this.getActiveChildName()}! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!`;
     this.currentBridge = options.initialBridge || '';
 
     // Main HUD Container
@@ -223,13 +231,13 @@ export class MioritaHud {
     sound.playBrassBell();
     const text =
       customText ||
-      this.cheerQuotes[Math.floor(Math.random() * this.cheerQuotes.length)];
+      (() => { const q = this.getCheerQuotes(); return q[Math.floor(Math.random() * q.length)]; })();
     this.say(`🎉 ${text}`, '', true);
   }
 
   private handleMascotClick(): void {
     const quote =
-      this.cheerQuotes[Math.floor(Math.random() * this.cheerQuotes.length)];
+      (() => { const q = this.getCheerQuotes(); return q[Math.floor(Math.random() * q.length)]; })();
     this.say(`🐑 <em>${quote}</em>`, '', true);
   }
 

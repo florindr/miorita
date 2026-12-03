@@ -1,5 +1,5 @@
 // public/sw.js — Service Worker for Miorița Offline PWA
-const CACHE_NAME = 'miorita-cache-v4';
+const CACHE_NAME = 'miorita-cache-v5';
 
 const STATIC_ASSETS = [
   '/',
@@ -74,8 +74,21 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)));
+    caches.open(CACHE_NAME).then(async (cache) => {
+      let buildAssets = [];
+      try {
+        const res = await fetch('/precache-manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (Array.isArray(parsed)) {
+            buildAssets = parsed.filter((item) => typeof item === 'string' && item.startsWith('/assets/'));
+          }
+        }
+      } catch {
+        // Manifest is only generated on production builds
+      }
+      const urlsToCache = Array.from(new Set([...STATIC_ASSETS, ...buildAssets]));
+      return Promise.allSettled(urlsToCache.map((url) => cache.add(url)));
     }).then(() => self.skipWaiting())
   );
 });

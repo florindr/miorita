@@ -2,6 +2,7 @@
 import { FamilyAuth, AVATAR_MAP, type ChildProfile } from '../auth/familyAuth';
 import { sound } from '../audio/synth';
 import { escapeHtml } from '../utils/html';
+import { isGoogleGisAvailable, requestGoogleIdToken } from '../auth/googleGis';
 
 export class FamilyModal {
   private container: HTMLElement;
@@ -296,11 +297,27 @@ export class FamilyModal {
       }
     });
 
-    // Google Sign-In (demo prompt strictly gated to local dev mode)
+    // Google Sign-In (real Google Identity Services OAuth in prod, demo fallback in DEV)
     this.container.querySelector('#btnGoogleAuth')?.addEventListener('click', async () => {
+      if (isGoogleGisAvailable()) {
+        try {
+          const credential = await requestGoogleIdToken();
+          const ok = await FamilyAuth.loginWithGoogle(credential);
+          if (ok) {
+            sound.playBrassBell();
+            this.render();
+            return;
+          }
+          alert('Nu am putut verifica contul Google. Încearcă din nou.');
+          return;
+        } catch (err: any) {
+          alert(`Conectarea cu Google a fost anulată (${err?.message || 'indisponibil'}).`);
+          return;
+        }
+      }
       const isDev = Boolean((import.meta as any).env?.DEV);
       if (!isDev) {
-        alert('Autentificarea Google necesită configurarea OAuth (VITE_GOOGLE_CLIENT_ID) în producție.');
+        alert('Autentificarea Google necesită configurarea VITE_GOOGLE_CLIENT_ID.');
         return;
       }
       const demoEmail = prompt('Introdu adresa de email (Google) a părintelui (DEV):', 'prieten@exemplu.ro');

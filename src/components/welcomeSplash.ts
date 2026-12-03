@@ -2,6 +2,7 @@
 import { FamilyAuth, AVATAR_MAP, type ChildProfile } from '../auth/familyAuth';
 import { renderStitchBand } from './stitchBand';
 import { sound } from '../audio/synth';
+import { isGoogleGisAvailable, requestGoogleIdToken } from '../auth/googleGis';
 
 export class WelcomeSplash {
   private container: HTMLElement;
@@ -176,12 +177,28 @@ export class WelcomeSplash {
       this.onReady();
     });
 
-    // Google Sign-In button (demo prompt strictly gated to local dev mode)
+    // Google Sign-In button (real Google Identity Services OAuth in prod, demo fallback in DEV)
     this.container.querySelector('#btnGoogleLogin')?.addEventListener('click', async () => {
       sound.playWoodenTap();
+      if (isGoogleGisAvailable()) {
+        try {
+          const credential = await requestGoogleIdToken();
+          const ok = await FamilyAuth.loginWithGoogle(credential);
+          if (ok) {
+            sound.playBrassBell();
+            this.onReady();
+            return;
+          }
+          alert('Nu am putut verifica contul Google. Încearcă din nou.');
+          return;
+        } catch (err: any) {
+          alert(`Conectarea cu Google a fost anulată (${err?.message || 'indisponibil'}).`);
+          return;
+        }
+      }
       const isDev = Boolean((import.meta as any).env?.DEV);
       if (!isDev) {
-        alert('Autentificarea Google necesită configurarea OAuth (VITE_GOOGLE_CLIENT_ID). Folosește „Creează Familia Mea” pentru configurare locală.');
+        alert('Autentificarea Google necesită VITE_GOOGLE_CLIENT_ID. Folosește „Creează Familia Mea” pentru configurare locală.');
         return;
       }
       const parentEmail = prompt('Introdu adresa de email (Google) a părintelui (DEV):', 'prieten@gmail.com');
