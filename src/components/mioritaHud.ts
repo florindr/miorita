@@ -3,6 +3,15 @@
 // Conforms to requirements.md (FR-FB-001..004, NFR-UX-002: ADHD session contract)
 
 import { sound } from '../audio/synth';
+import { escapeHtml } from '../utils/html';
+
+function sanitizeInlineHtml(raw: string): string {
+  return escapeHtml(raw)
+    .replace(/&lt;strong&gt;/g, '<strong>')
+    .replace(/&lt;\/strong&gt;/g, '</strong>')
+    .replace(/&lt;em&gt;/g, '<em>')
+    .replace(/&lt;\/em&gt;/g, '</em>');
+}
 
 export const STORAGE_KEY_MINIMIZED = 'miorita_hud_minimized';
 
@@ -119,7 +128,7 @@ export class MioritaHud {
 
     this.textEl = document.createElement('div');
     this.textEl.className = 'speech-text';
-    this.textEl.innerHTML = this.currentSpeech;
+    this.textEl.innerHTML = sanitizeInlineHtml(this.currentSpeech);
 
     // Controls under text (Audio button + Bridge toggle)
     const speechControls = document.createElement('div');
@@ -152,7 +161,7 @@ export class MioritaHud {
       <span class="bridge-flag">🇬🇧</span>
       <div class="bridge-content">
         <strong>De ce se întâmplă asta în engleză? </strong>
-        <span class="bridge-text">${this.currentBridge}</span>
+        <span class="bridge-text">${escapeHtml(this.currentBridge)}</span>
       </div>
     `;
 
@@ -182,7 +191,7 @@ export class MioritaHud {
   say(text: string, englishBridge = '', autoSpeak = false): void {
     this.currentSpeech = text;
     this.currentBridge = englishBridge;
-    this.textEl.innerHTML = text;
+    this.textEl.innerHTML = sanitizeInlineHtml(text);
 
     const bridgeSpan = this.bridgeBox.querySelector('.bridge-text');
     if (bridgeSpan) bridgeSpan.textContent = englishBridge;
@@ -235,7 +244,7 @@ export class MioritaHud {
       sound.playGentleNudge();
       const phrase = (this.textEl.textContent || '').trim();
       this.say(
-        `Spune cu voce tare după mine: «<strong>${phrase}</strong>». Te ascult cu drag! 🐑`,
+        `Spune cu voce tare după mine: «<strong>${escapeHtml(phrase)}</strong>». Te ascult cu drag! 🐑`,
         '',
         false
       );
@@ -267,7 +276,7 @@ export class MioritaHud {
         const transcript = event.results[0][0].transcript;
         sound.playBrassBell();
         this.say(
-          `Te-am auzit! 🌟 Ai spus: <strong>«${transcript}»</strong>. Sună tare frumos românește!`,
+          `Te-am auzit! 🌟 Ai spus: <strong>«${escapeHtml(transcript)}»</strong>. Sună tare frumos românește!`,
           '',
           false
         );

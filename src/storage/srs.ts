@@ -1,6 +1,9 @@
 // src/storage/srs.ts — Local-First 7-Box 1-Year Spaced Repetition Engine (Leitner Intervals)
 // FR-SRS-001..005: 7 boxes (1, 3, 7, 14, 30, 60, 120 days), gentle lapse recovery, contextual theme rotation.
 
+import { readScopedStorage, writeScopedStorage } from './profileScope';
+import { MioritaDB } from './db';
+
 export interface SrsCard {
   id: string;
   category: string;
@@ -16,12 +19,16 @@ export type TutorThemeId = (typeof SRS_THEMES)[number];
 
 const STORAGE_KEY = 'miorita_srs_cards';
 
-export function getSrsCards(): Record<string, SrsCard> {
+export function getSrsCards(profileId?: string): Record<string, SrsCard> {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return JSON.parse(readScopedStorage(STORAGE_KEY, profileId) || '{}');
   } catch {
     return {};
   }
+}
+
+export function saveSrsCards(cards: Record<string, SrsCard>, profileId?: string): void {
+  writeScopedStorage(STORAGE_KEY, JSON.stringify(cards), profileId);
 }
 
 export interface SrsAttemptOptions {
@@ -73,7 +80,13 @@ export function recordSrsAttempt(
   card.nextReviewDate = nextDate.toISOString().split('T')[0];
 
   cards[cardId] = card;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+  writeScopedStorage(STORAGE_KEY, JSON.stringify(cards));
+  MioritaDB.saveSrs({
+    itemId: card.id,
+    box: card.box,
+    dueAt: card.nextReviewDate,
+    lapses: card.lapses,
+  }).catch(() => {});
   return card;
 }
 

@@ -333,20 +333,11 @@ export class PotecaLuiSaStation {
       btn.classList.add('shake');
       setTimeout(() => btn.classList.remove('shake'), 450);
 
-      const result = AdaptiveEngine.recordAttempt(profileId, 'subjunctiv', false);
-
-      if (result.demoted) {
-        const currentTier = TIER_METAS[result.currentLevel];
-        this.onStateChange({
-          prompt: `Aproape! ${item.hint} Miorița te ajută: coborâm la nivelul <strong>${currentTier.badge}</strong> ca să prinzi curaj!`,
-          score: this.score,
-        });
-      } else {
-        this.onStateChange({
-          prompt: `Aproape! ${item.hint}`,
-          score: this.score,
-        });
-      }
+      AdaptiveEngine.recordAttempt(profileId, 'subjunctiv', false);
+      this.onStateChange({
+        prompt: `Aproape! ${item.hint}`,
+        score: this.score,
+      });
     }
   }
 }

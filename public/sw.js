@@ -1,5 +1,5 @@
 // public/sw.js — Service Worker for Miorița Offline PWA
-const CACHE_NAME = 'miorita-cache-v2';
+const CACHE_NAME = 'miorita-cache-v4';
 
 const STATIC_ASSETS = [
   '/',
@@ -8,6 +8,17 @@ const STATIC_ASSETS = [
   '/art/mascot.jpg',
   '/art/moodboard.jpg',
   '/art/village.jpg',
+  '/art/romania_map.jpg',
+  '/art/stations/atelierul_culori.jpg',
+  '/art/stations/ecoul_munte.jpg',
+  '/art/stations/fantana_posesivelor.jpg',
+  '/art/stations/gradina_genuri.jpg',
+  '/art/stations/moara_articole.jpg',
+  '/art/stations/podul_cui.jpg',
+  '/art/stations/poteca_sa.jpg',
+  '/art/stations/stana_mioritei.jpg',
+  '/art/stations/targul_numere.jpg',
+  '/art/stations/vanatorul_englezisme.jpg',
   '/audio/word_casa.mp3',
   '/audio/phrase_casa.mp3',
   '/audio/word_tren.mp3',
@@ -38,8 +49,9 @@ const STATIC_ASSETS = [
   '/audio/sub_place_sa_desenez.mp3',
   '/audio/pos_prieten_al_meu.mp3',
   '/audio/pos_carte_a_mea.mp3',
-  '/audio/pos_colegii_ai_mei.mp3',
-  '/audio/pos_jucariile_ale_mele.mp3',
+  '/audio/pos_niste_colegi_ai_mei.mp3',
+  '/audio/pos_niste_jucarii_ale_mele.mp3',
+  '/audio/pos_caine_al_tau.mp3',
   '/audio/num_20_de_mere.mp3',
   '/audio/num_5_carti.mp3',
   '/audio/num_35_de_oite.mp3',
@@ -63,7 +75,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+      return Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url)));
     }).then(() => self.skipWaiting())
   );
 });
@@ -81,28 +93,33 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Skip non-GET and chrome-extension/data URLs
-  if (event.request.method !== 'GET' || !url.protocol.startsWith('http')) {
+  // Skip non-GET, non-HTTP(S), and all API requests (never cache auth/sync/tutor APIs)
+  if (
+    event.request.method !== 'GET' ||
+    !url.protocol.startsWith('http') ||
+    url.pathname.startsWith('/api/')
+  ) {
     return;
   }
 
-  // Audio & Images: Cache-first
+  // Audio & Images: Cache-first with offline fallback
   if (url.pathname.startsWith('/audio/') || url.pathname.startsWith('/art/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((res) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
           if (res.ok) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return res;
-        });
+        }).catch(() => new Response('Offline', { status: 503, statusText: 'Service Unavailable' }));
       })
     );
     return;
   }
 
-  // Application code: Stale-while-revalidate
+  // Application code: Stale-while-revalidate with guaranteed Response fallback
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request).then((networkRes) => {
@@ -111,7 +128,9 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkRes;
-      }).catch(() => cached);
+      }).catch(() => {
+        return cached || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      });
 
       return cached || fetchPromise;
     })

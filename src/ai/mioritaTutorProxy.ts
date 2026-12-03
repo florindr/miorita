@@ -11,10 +11,9 @@ import type {
 } from '../storage/grammarProficiencyStore';
 
 export const GEMINI_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash',
-  'gemini-flash-latest',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
 ];
 export const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -89,7 +88,7 @@ ABORDARE PEDAGOGICĂ: CONSTRUIREA CUNOȘTINȚELOR PRIN CONVERSAȚIE ȘI CUVINTE 
    • Verbe cu SĂ: "vreau să merg afară", "pot să te ajut", "îmi place să desenez", "trebuie să mănânc supa"
    • Numerale: "cinci cărți", "doisprezece prieteni", "douăzeci de mere", "treizeci și cinci de oițe"
    • Persoane cu PE: "l-am văzut pe Ion", "am chemat-o pe Maria", "îl aștept pe tata", "o ajut pe bunica", "îi aud pe băieți"
-   • Posesive & Expresii: "un prieten al meu", "o carte a mea", "colegii ai mei", "jucăriile ale mele", "am 8 ani", "are sens", "mi-e frig", "am făcut un duș"
+   • Posesive & Expresii: "un prieten al meu", "o carte a mea", "niște colegi ai mei", "niște jucării ale mele", "am 8 ani", "are sens", "mi-e frig", "am făcut un duș"
 4. După ce ai construit cunoștințele și propoziția pe culori, adaugă O SINGURĂ întrebare scurtă de verificare a înțelegerii ("testerQuestion" cu 2-3 opțiuni, "correctIndex" și "explanationRo" clară, fără cuvinte de laudă la început).
 5. Adaptează complexitatea la nivelul de competență al lui Tudor ("Ucenic" = propoziții simple de 4-5 cuvinte; "Călător" = propoziții cu acord și genitiv/conjunctiv; "Meșter" = propoziții bogate cu dublare clitică și expresii idiomatice).
 
@@ -129,7 +128,7 @@ Răspunde STRICT cu un obiect JSON valid având următoarea structură:
 export class MioritaTutorProxy {
   static async handleChatTurn(
     req: AgenticTutorRequest,
-    apiKey: string = process.env['GEMINI_API_KEY'] || process.env['GOOGLE_API_KEY'] || ''
+    apiKey: string = typeof process !== 'undefined' && process.env ? (process.env['GEMINI_API_KEY'] || process.env['GOOGLE_API_KEY'] || '') : ''
   ): Promise<{ status: number; body: AgenticTutorResponse | { error: string } }> {
     if (!apiKey) {
       return {
@@ -185,9 +184,12 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
     let lastError = '';
     for (const model of GEMINI_MODELS) {
       try {
-        const response = await fetch(`${GEMINI_API_URL}/${model}:generateContent?key=${apiKey}`, {
+        const response = await fetch(`${GEMINI_API_URL}/${model}:generateContent`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
           body: JSON.stringify(requestBody),
         });
 

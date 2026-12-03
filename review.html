@@ -173,6 +173,15 @@
       render();
     }
 
+    function escapeHtml(raw) {
+      return String(raw ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function render() {
       const grid = document.getElementById('itemsGrid');
       const filtered = currentFilter === 'ALL' ? allItems : allItems.filter(i => i.category === currentFilter);
@@ -185,43 +194,55 @@
       grid.innerHTML = filtered.map(item => `
         <div class="card">
           <div class="card-header">
-            <span class="badge badge-${item.category}">${item.category} • ${item.id}</span>
+            <span class="badge badge-${escapeHtml(item.category)}">${escapeHtml(item.category)} • ${escapeHtml(item.id)}</span>
             <span style="font-size:12px; font-weight:bold; color: ${item.status === 'approved' ? 'var(--gen-neutru)' : 'var(--gold-bell)'}">
               ${item.status === 'approved' ? 'Aprobat ✓' : 'Ciornă AI ⏳'}
             </span>
           </div>
 
           <div class="prompt-box">
-            ${item.promptRo}
+            ${escapeHtml(item.promptRo)}
           </div>
 
           <div class="answer-tag">
-            ✓ Răspuns: ${item.answer}
+            ✓ Răspuns: ${escapeHtml(item.answer)}
           </div>
 
           ${item.englishShape ? `
             <div class="trap-tag">
-              ⚠️ Capcana englezească: <strong>„${item.englishShape}”</strong>
+              ⚠️ Capcana englezească: <strong>„${escapeHtml(item.englishShape)}”</strong>
             </div>
           ` : ''}
 
           <div class="hint-box">
-            🐑 <strong>Sfat Miorița:</strong> ${item.hintRo}
+            🐑 <strong>Sfat Miorița:</strong> ${escapeHtml(item.hintRo)}
           </div>
 
           <div class="bridge-box">
-            🇬🇧 <strong>Podul englez:</strong> ${item.bridgeEn}
+            🇬🇧 <strong>Podul englez:</strong> ${escapeHtml(item.bridgeEn)}
           </div>
 
           <div class="card-actions">
-            <button class="btn-action" onclick="playAudio('${item.answer}')">🔊 Ascultă răspunsul</button>
+            <button type="button" class="btn-action" data-play-answer="${escapeHtml(item.answer)}">🔊 Ascultă răspunsul</button>
             ${item.status === 'draft' ? `
-              <button class="btn-action btn-approve" onclick="approveItem('${item.id}')">Aprobă ✓</button>
+              <button type="button" class="btn-action btn-approve" data-approve-id="${escapeHtml(item.id)}">Aprobă ✓</button>
             ` : ''}
           </div>
         </div>
       `).join('');
     }
+
+    document.getElementById('itemsGrid').addEventListener('click', (ev) => {
+      const playBtn = ev.target.closest('[data-play-answer]');
+      if (playBtn) {
+        playAudio(playBtn.getAttribute('data-play-answer') || '');
+        return;
+      }
+      const approveBtn = ev.target.closest('[data-approve-id]');
+      if (approveBtn) {
+        approveItem(approveBtn.getAttribute('data-approve-id') || '');
+      }
+    });
 
     function playAudio(text) {
       const streamUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=ro&client=tw-ob&q=' + encodeURIComponent(text);

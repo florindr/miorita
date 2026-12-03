@@ -177,7 +177,7 @@ export class GradinaCuGenuriStation {
         <div class="bridge-box">
           <span class="bridge-flag">🇬🇧</span>
           <div>
-            <strong>Sfatul lui Miorița: </strong>
+            <strong>Sfatul Mioriței: </strong>
             <span id="bridgeText">${word.englishBridge}</span>
           </div>
         </div>
@@ -386,20 +386,11 @@ export class GradinaCuGenuriStation {
       wordCard?.classList.add('shake');
       setTimeout(() => wordCard?.classList.remove('shake'), 450);
 
-      const result = AdaptiveEngine.recordAttempt(profileId, 'genuri', false);
-
-      if (result.demoted) {
-        const currentTier = TIER_METAS[result.currentLevel];
-        this.onStateChange({
-          prompt: `Aproape! ${word.hint} Miorița te ajută: am coborât puțin pasul la <strong>${currentTier.badge}</strong> ca să prinzi curaj!`,
-          score: this.score,
-        });
-      } else {
-        this.onStateChange({
-          prompt: `Aproape! ${word.hint} Încearcă din nou!`,
-          score: this.score,
-        });
-      }
+      AdaptiveEngine.recordAttempt(profileId, 'genuri', false);
+      this.onStateChange({
+        prompt: `Aproape! ${word.hint} Încearcă din nou!`,
+        score: this.score,
+      });
     }
   }
 }

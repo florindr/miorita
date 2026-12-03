@@ -25,6 +25,8 @@ import { SyncEngine } from './storage/syncEngine';
 import { SyncStatusBadge } from './components/syncStatusBadge';
 
 import { FamilyAuth, AVATAR_MAP } from './auth/familyAuth';
+import { escapeHtml } from './utils/html';
+import { readScopedStorage } from './storage/profileScope';
 import { FamilyModal } from './components/familyModal';
 import { WelcomeSplash } from './components/welcomeSplash';
 
@@ -52,7 +54,7 @@ function renderGameApp() {
   const activeChild = FamilyAuth.getActiveProfile();
   document.title = `Miorița — Pentru ${activeChild.name}`;
   let currentStation: ActiveStation = 'tutore_agentic';
-  let globalScore = parseInt(localStorage.getItem(`miorita_score_${activeChild.id}`) || localStorage.getItem('miorita_score') || '0', 10);
+  let globalScore = parseInt(localStorage.getItem(`miorita_score_${activeChild.id}`) || (activeChild.id === 'prof_tudor' ? localStorage.getItem('miorita_score') : null) || '0', 10);
 
   app.innerHTML = `
     <header class="app-header">
@@ -128,7 +130,7 @@ syncBadgeRoot.appendChild(syncBadge.getElement());
 
 // Initialize Socratic Mascot HUD
 const hud = new MioritaHud({
-  initialPrompt: `Bună, ${activeChild.name}! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!`
+  initialPrompt: `Bună, ${escapeHtml(activeChild.name)}! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!`
 });
 hudRoot.appendChild(hud.getElement());
 
@@ -151,7 +153,7 @@ function refreshActiveChildUI() {
   if (activeChildAvatar) activeChildAvatar.textContent = AVATAR_MAP[child.avatar]?.icon || '🐑';
   if (activeChildName) activeChildName.textContent = `${child.name} (${child.age} ani)`;
   if (brandChildTarget) brandChildTarget.textContent = `Pentru ${child.name}`;
-  hud.say(`Bine ai venit, <strong>${child.name}</strong>! Satul Mioriței te așteaptă!`);
+  hud.say(`Bine ai venit, <strong>${escapeHtml(child.name)}</strong>! Satul Mioriței te așteaptă!`);
   loadStation(currentStation);
 }
 
@@ -257,14 +259,30 @@ function refreshHeaderCampfireAndScore() {
   if (fireEl) {
     fireEl.textContent = `${TutorProgressManager.getState().presence.sessionsThisWeek}/2`;
   }
-  const stitches = parseInt(localStorage.getItem('miorita_stitches') || String(globalScore), 10);
-  if (stitches > globalScore) {
+  const child = FamilyAuth.getActiveProfile();
+  const scopedStitches = readScopedStorage('miorita_stitches', child.id);
+  const stitches = parseInt(scopedStitches || String(globalScore), 10);
+  if (!Number.isNaN(stitches) && stitches > globalScore) {
     updateScore(stitches);
+  }
+}
+
+let lastStationScore = 0;
+
+function applyStationScore(reportedScore: number) {
+  const safeScore = Number.isFinite(reportedScore) ? reportedScore : 0;
+  const delta = Math.max(0, safeScore - lastStationScore);
+  if (safeScore > lastStationScore) {
+    lastStationScore = safeScore;
+  }
+  if (delta > 0) {
+    updateScore(globalScore + delta);
   }
 }
 
 function loadStation(station: ActiveStation, lessonNumber?: number) {
   currentStation = station;
+  lastStationScore = 0;
   sound.playWoodenTap();
   sidebar.setActiveStation(currentStation);
   refreshHeaderCampfireAndScore();
@@ -311,7 +329,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     const questStation = new AntrenamentulZileiStation(
       (state) => {
         hud.say(state.prompt);
-        updateScore(globalScore + state.score);
+        applyStationScore(state.score);
       },
       () => {
         loadStation('map');
@@ -325,7 +343,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const genStation = new GradinaCuGenuriStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     genStation.render(stationRoot);
   } else if (station === 'cas') {
@@ -335,7 +353,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const casStation = new PodulCuiStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     casStation.render(stationRoot);
   } else if (station === 'clq') {
@@ -345,7 +363,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const clqStation = new VanatorulDeEnglezismeStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     clqStation.render(stationRoot);
   } else if (station === 'art') {
@@ -355,7 +373,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const artStation = new MoaraCuArticoleStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     artStation.render(stationRoot);
   } else if (station === 'sub') {
@@ -365,7 +383,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const subStation = new PotecaLuiSaStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     subStation.render(stationRoot);
   } else if (station === 'pos') {
@@ -375,7 +393,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const posStation = new FantanaPosesivelorStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     posStation.render(stationRoot);
   } else if (station === 'num') {
@@ -385,7 +403,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const numStation = new TargulDeNumereStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     numStation.render(stationRoot);
   } else if (station === 'cli') {
@@ -395,7 +413,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const cliStation = new EcoulDinMunteStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     cliStation.render(stationRoot);
   } else if (station === 'agr') {
@@ -405,7 +423,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     );
     const agrStation = new AtelierulDeCuloriStation((state) => {
       hud.say(state.prompt);
-      updateScore(state.score);
+      applyStationScore(state.score);
     });
     agrStation.render(stationRoot);
   } else if (station === 'stana') {

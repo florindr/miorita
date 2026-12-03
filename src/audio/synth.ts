@@ -1,3 +1,5 @@
+import { NEURAL_AUDIO_MANIFEST } from './audioManifest';
+
 // src/audio/synth.ts — Tactile Web Audio Synthesizer & Context-Aware Studio Audio Player
 // Plays pre-recorded Romanian studio clips ONLY for exact/context-matched words & phrases (never random substring hijacking!).
 
@@ -108,133 +110,105 @@ class SoundSynthesizer {
    * Exact & context-aware mapping of recorded Romanian studio audio clips in /public/audio.
    */
   private readonly audioClipMap: Record<string, string> = {
+    ...NEURAL_AUDIO_MANIFEST,
     // Nouns & Genders (GEN)
     'casă': '/audio/word_casa.mp3',
     'o casă': '/audio/word_casa.mp3',
-    'o casă, două case': '/audio/phrase_casa.mp3',
+    'o casă două case': '/audio/phrase_casa.mp3',
     'două case': '/audio/phrase_casa.mp3',
     'tren': '/audio/word_tren.mp3',
     'un tren': '/audio/word_tren.mp3',
-    'un tren, două trenuri': '/audio/phrase_tren.mp3',
+    'un tren două trenuri': '/audio/phrase_tren.mp3',
     'două trenuri': '/audio/phrase_tren.mp3',
     'câine': '/audio/word_caine.mp3',
     'un câine': '/audio/word_caine.mp3',
-    'un câine, doi câini': '/audio/phrase_caine.mp3',
+    'un câine doi câini': '/audio/phrase_caine.mp3',
     'doi câini': '/audio/phrase_caine.mp3',
     'scaun': '/audio/word_scaun.mp3',
     'un scaun': '/audio/word_scaun.mp3',
-    'un scaun, două scaune': '/audio/phrase_scaun.mp3',
+    'un scaun două scaune': '/audio/phrase_scaun.mp3',
     'două scaune': '/audio/phrase_scaun.mp3',
     'carte': '/audio/word_carte.mp3',
     'o carte': '/audio/word_carte.mp3',
-    'o carte, două cărți': '/audio/phrase_carte.mp3',
+    'o carte două cărți': '/audio/phrase_carte.mp3',
     'două cărți': '/audio/phrase_carte.mp3',
     'pom': '/audio/word_pom.mp3',
     'un pom': '/audio/word_pom.mp3',
-    'un pom, doi pomi': '/audio/phrase_pom.mp3',
+    'un pom doi pomi': '/audio/phrase_pom.mp3',
     'doi pomi': '/audio/phrase_pom.mp3',
 
     // Definite Articles (ART)
     'câinele': '/audio/art_cainele.mp3',
     'pe masă': '/audio/art_pe_masa.mp3',
-    'masă': '/audio/art_pe_masa.mp3',
     'băiatul': '/audio/art_baiatul.mp3',
     'cartea': '/audio/art_cartea.mp3',
 
     // Genitive / Possessive Endings (CAS)
     'casa bunicii': '/audio/cas_casa_bunicii.mp3',
-    'bunicii': '/audio/cas_casa_bunicii.mp3',
     'mamei': '/audio/cas_mamei.mp3',
     'cartea fetei': '/audio/cas_fetei.mp3',
-    'fetei': '/audio/cas_fetei.mp3',
     'mingea băiatului': '/audio/cas_baiatului.mp3',
-    'băiatului': '/audio/cas_baiatului.mp3',
 
     // Adjective Agreement & Word Order (AGR / ORD)
     'o mașină roșie': '/audio/agr_masina_rosie.mp3',
     'mașină roșie': '/audio/agr_masina_rosie.mp3',
-    'roșie': '/audio/agr_masina_rosie.mp3',
     'doi câini albi': '/audio/agr_caini_albi.mp3',
     'câini albi': '/audio/agr_caini_albi.mp3',
-    'albi': '/audio/agr_caini_albi.mp3',
     'creionul albastru': '/audio/ord_creionul_albastru.mp3',
-    'albastru': '/audio/ord_creionul_albastru.mp3',
     'trei mere verzi': '/audio/agr_mere_verzi.mp3',
     'mere verzi': '/audio/agr_mere_verzi.mp3',
-    'verzi': '/audio/agr_mere_verzi.mp3',
     'casa frumoasă': '/audio/ord_casa_frumoasa.mp3',
     'o casă frumoasă': '/audio/ord_casa_frumoasa.mp3',
-    'frumoasă': '/audio/ord_casa_frumoasa.mp3',
 
     // Subjunctive "SĂ" (SUB)
-    'să merg': '/audio/sub_vreau_sa_merg.mp3',
     'să merg afară': '/audio/sub_vreau_sa_merg.mp3',
     'vreau să merg afară': '/audio/sub_vreau_sa_merg.mp3',
     'vreau să merg': '/audio/sub_vreau_sa_merg.mp3',
-    'să mănânc': '/audio/sub_trebuie_sa_mananc.mp3',
     'să mănânc supa': '/audio/sub_trebuie_sa_mananc.mp3',
     'trebuie să mănânc supa': '/audio/sub_trebuie_sa_mananc.mp3',
-    'să te ajut': '/audio/sub_pot_sa_ajut.mp3',
     'pot să te ajut': '/audio/sub_pot_sa_ajut.mp3',
     'eu pot să te ajut': '/audio/sub_pot_sa_ajut.mp3',
-    'să desenez': '/audio/sub_place_sa_desenez.mp3',
     'îmi place să desenez': '/audio/sub_place_sa_desenez.mp3',
 
     // Possessives (POS)
     'un prieten al meu': '/audio/pos_prieten_al_meu.mp3',
-    'prietenul meu': '/audio/pos_prieten_al_meu.mp3',
-    'al meu': '/audio/pos_prieten_al_meu.mp3',
     'o carte a mea': '/audio/pos_carte_a_mea.mp3',
-    'cartea mea': '/audio/pos_carte_a_mea.mp3',
-    'a mea': '/audio/pos_carte_a_mea.mp3',
-    'colegii ai mei': '/audio/pos_colegii_ai_mei.mp3',
-    'ai mei': '/audio/pos_colegii_ai_mei.mp3',
-    'jucăriile ale mele': '/audio/pos_jucariile_ale_mele.mp3',
-    'ale mele': '/audio/pos_jucariile_ale_mele.mp3',
 
     // Numerals & "DE" (NUM)
     'douăzeci de mere': '/audio/num_20_de_mere.mp3',
-    'douăzeci de': '/audio/num_20_de_mere.mp3',
     'cinci cărți': '/audio/num_5_carti.mp3',
     'treizeci și cinci de oițe': '/audio/num_35_de_oite.mp3',
-    'treizeci și cinci de': '/audio/num_35_de_oite.mp3',
     'doisprezece prieteni': '/audio/num_12_prieteni.mp3',
 
     // Clitic Doubling & "PE" (CLI)
     'l-am văzut pe ion în parc': '/audio/cli_pe_ion.mp3',
     'l-am văzut pe ion': '/audio/cli_pe_ion.mp3',
-    'pe ion': '/audio/cli_pe_ion.mp3',
     'am chemat-o pe maria ieri': '/audio/cli_pe_maria.mp3',
     'am chemat-o pe maria': '/audio/cli_pe_maria.mp3',
-    'pe maria': '/audio/cli_pe_maria.mp3',
     'îl aștept pe tata la școală': '/audio/cli_pe_tata.mp3',
     'îl aștept pe tata': '/audio/cli_pe_tata.mp3',
-    'pe tata': '/audio/cli_pe_tata.mp3',
     'o ajut pe bunica în grădină': '/audio/cli_pe_bunica.mp3',
     'o ajut pe bunica': '/audio/cli_pe_bunica.mp3',
-    'pe bunica': '/audio/cli_pe_bunica.mp3',
     'îi aud pe băieți jucând fotbal': '/audio/cli_pe_baieti.mp3',
     'îi aud pe băieți': '/audio/cli_pe_baieti.mp3',
-    'pe băieți': '/audio/cli_pe_baieti.mp3',
 
     // Idioms & Calques (CLQ)
     'am 8 ani': '/audio/clq_am_8_ani.mp3',
     'am opt ani': '/audio/clq_am_8_ani.mp3',
-    'are opt ani': '/audio/clq_am_8_ani.mp3',
     'are sens': '/audio/clq_are_sens.mp3',
     'mi-e frig': '/audio/clq_mi_e_frig.mp3',
     'am făcut un duș': '/audio/clq_dus.mp3',
 
     // Greetings & Praise
-    'bună, tudor! eu sunt miorița.': '/audio/greet_mascot.mp3',
-    'bravo, tudor!': '/audio/bravo.mp3',
-    'minunat!': '/audio/minunat.mp3',
+    'bună tudor eu sunt miorița': '/audio/greet_mascot.mp3',
+    'bravo tudor': '/audio/bravo.mp3',
+    'minunat': '/audio/minunat.mp3',
   };
 
   private normalizeLookupKey(text: string): string {
     return String(text || '')
       .toLowerCase()
-      .replace(/[„”"'!?.,:;()[\]]/g, '')
+      .replace(/[„”"'!?.,:;()[\]«»]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -312,17 +286,7 @@ class SoundSynthesizer {
       return;
     }
 
-    // 2. If it's a single short sentence (<= 8 words) that contains a studio-recorded target phrase, play that target phrase
-    const wordCount = clean.split(/\s+/).length;
-    if (wordCount <= 8) {
-      const contextualClips = this.findRecordedClipsInSentence(clean);
-      if (contextualClips.length > 0) {
-        this.playAudioFile(contextualClips[0].url, customRate < 0.9 ? 0.85 : 1.0);
-        return;
-      }
-    }
-
-    // 3. Check if browser has a real native Romanian voice installed
+    // 2. Check if browser has a real native Romanian voice installed
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       const voices = window.speechSynthesis.getVoices();
       const roVoice =

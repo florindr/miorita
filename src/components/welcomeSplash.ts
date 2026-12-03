@@ -176,18 +176,27 @@ export class WelcomeSplash {
       this.onReady();
     });
 
-    // Google Sign-In button
+    // Google Sign-In button (demo prompt strictly gated to local dev mode)
     this.container.querySelector('#btnGoogleLogin')?.addEventListener('click', async () => {
       sound.playWoodenTap();
-      const parentEmail = prompt('Introdu adresa de email (Google) a părintelui:', 'prieten@gmail.com');
+      const isDev = Boolean((import.meta as any).env?.DEV);
+      if (!isDev) {
+        alert('Autentificarea Google necesită configurarea OAuth (VITE_GOOGLE_CLIENT_ID). Folosește „Creează Familia Mea” pentru configurare locală.');
+        return;
+      }
+      const parentEmail = prompt('Introdu adresa de email (Google) a părintelui (DEV):', 'prieten@gmail.com');
       if (!parentEmail) return;
       const childName = prompt('Cum îl cheamă pe copil? (ex: Matei, Sofia):', 'Matei') || 'Copil';
       const parentName = prompt('Numele familiei:', 'Familia ' + childName);
 
-      await FamilyAuth.loginWithGoogle(undefined, {
+      const ok = await FamilyAuth.loginWithGoogle(undefined, {
         email: parentEmail,
         name: parentName || 'Familia Noastră',
       });
+      if (!ok) {
+        alert('Autentificarea demo este dezactivată pe server.');
+        return;
+      }
 
       if (childName) {
         const created = await FamilyAuth.addChildProfile(childName, 8, this.selectedAvatar);

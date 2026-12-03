@@ -32,6 +32,8 @@ import {
   type CoreGrammarPillarId,
 } from '../storage/grammarProficiencyStore';
 import type { TutorChatMessage, AgenticTutorResponse } from '../ai/mioritaTutorProxy';
+import { escapeHtml } from '../utils/html';
+import { FamilyAuth } from '../auth/familyAuth';
 
 export type TutorSessionPhase =
   | 'phase1_hook'
@@ -256,23 +258,37 @@ export class TutoreAgenticStation {
         )
         .trim();
     }
-    return cleaned;
+    return escapeHtml(cleaned);
   }
 
-  /**
-   * Highlights any quoted words/phrases in the theory paragraph that have a real
-   * studio-recorded audio clip with an interactive Golden Halo pill (`🔊 „...”`).
-   */
+  private cleanPlainText(text: string): string {
+    return String(text || '')
+      .replace(/\*\*([^*]+)\*\*/g, '„$1”')
+      .replace(/\*([^*]+)\*/g, '„$1”')
+      .trim();
+  }
+
   private renderTheoryWithAudioHalos(rawText: string): string {
-    const clean = this.cleanDisplay(rawText);
-    return clean.replace(/„([^”]+)”|'([^']+)'/g, (_fullMatch, g1, g2) => {
-      const phrase = (g1 || g2 || '').trim();
+    const plain = this.cleanPlainText(rawText);
+    const parts: string[] = [];
+    const regex = /„([^”]+)”|'([^']+)'/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(plain)) !== null) {
+      parts.push(escapeHtml(plain.slice(lastIndex, match.index)));
+      const phrase = (match[1] || match[2] || '').trim();
+      const safePhrase = escapeHtml(phrase);
       if (phrase && sound.hasRecordedAudio(phrase)) {
-        const safeAttr = phrase.replace(/"/g, '&quot;');
-        return `<button type="button" class="inline-audio-halo" data-audio-phrase="${safeAttr}" title="Atinge pentru a auzi pronunția" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFDF4; border: 1.5px solid #D4A017; box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.25), 0 0 10px rgba(212, 160, 23, 0.35); border-radius: 999px; padding: 1px 9px; margin: 0 2px; font-family: inherit; font-size: 0.95em; font-weight: 800; color: var(--walnut); cursor: pointer; vertical-align: baseline;"><span style="font-size: 12px;">🔊</span>„${phrase}”</button>`;
+        parts.push(
+          `<button type="button" class="inline-audio-halo" data-audio-phrase="${safePhrase}" title="Atinge pentru a auzi pronunția" style="display: inline-flex; align-items: center; gap: 4px; background: #FFFDF4; border: 1.5px solid #D4A017; box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.25), 0 0 10px rgba(212, 160, 23, 0.35); border-radius: 999px; padding: 1px 9px; margin: 0 2px; font-family: inherit; font-size: 0.95em; font-weight: 800; color: var(--walnut); cursor: pointer; vertical-align: baseline;"><span style="font-size: 12px;">🔊</span>„${safePhrase}”</button>`
+        );
+      } else {
+        parts.push(`„${safePhrase}”`);
       }
-      return `„${phrase}”`;
-    });
+      lastIndex = regex.lastIndex;
+    }
+    parts.push(escapeHtml(plain.slice(lastIndex)));
+    return parts.join('');
   }
 
   public selectNugget(nuggetIndex: number): void {
@@ -385,7 +401,7 @@ export class TutoreAgenticStation {
     try {
       const response = await fetch('/api/tutor/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...FamilyAuth.getAuthHeaders() },
         body: JSON.stringify({
           themeId: this.currentPillarId,
           themeLabelRo: activeSpec.titleRo,
@@ -477,7 +493,7 @@ export class TutoreAgenticStation {
 
     // Count how many words in the color-coded sentence have recorded studio audio
     const playableSentenceWords = lesson.colorCodedWords
-      .map((w) => this.cleanDisplay(w.word))
+      .map((w) => this.cleanPlainText(w.word))
       .filter((w) => sound.hasRecordedAudio(w));
 
     const repDots = [0, 1, 2]
@@ -490,7 +506,7 @@ export class TutoreAgenticStation {
       .join('');
 
     this.container.innerHTML = `
-      <div class="tutore-agentic-stage" data-station="tutore_agentic" data-phase="${this.phase}" data-parola="${this.scenario.parolaDeCina}" style="max-width: 660px; margin: 12px auto; padding: 0 8px;">
+      <div class="tutore-agentic-stage" data-station="tutore_agentic" data-phase="${this.phase}" data-parola="${escapeHtml(this.scenario.parolaDeCina)}" style="max-width: 660px; margin: 12px auto; padding: 0 8px;">
         
         <!-- THE SINGLE MINIMALIST FOCUS CARD -->
         <div style="background: #FFFDF9; border: 2px solid var(--linen-dark); border-radius: 20px; padding: 28px 30px; box-shadow: 0 8px 28px rgba(62, 42, 30, 0.06); display: flex; flex-direction: column; gap: 22px;">
@@ -542,8 +558,9 @@ export class TutoreAgenticStation {
                   .map((w, idx) => {
                     const style = ROLE_COLOR_MAP[w.role] || ROLE_COLOR_MAP.substantiv;
                     const isSelected = idx === this.selectedWordIndex;
-                    const cleanWord = this.cleanDisplay(w.word);
-                    const hasAudio = sound.hasRecordedAudio(cleanWord);
+                    const plainWord = this.cleanPlainText(w.word);
+                    const cleanWord = escapeHtml(plainWord);
+                    const hasAudio = sound.hasRecordedAudio(plainWord);
                     const haloShadow = hasAudio
                       ? '0 0 0 4px rgba(212, 160, 23, 0.34), 0 0 16px rgba(212, 160, 23, 0.48)'
                       : 'none';
@@ -763,7 +780,7 @@ export class TutoreAgenticStation {
               Trimite
             </button>
           </form>
-          ${this.voiceFeedbackRo ? `<div style="font-size:12px; color:#7C6A58; text-align:center;">${this.voiceFeedbackRo}</div>` : ''}
+          ${this.voiceFeedbackRo ? `<div style="font-size:12px; color:#7C6A58; text-align:center;">${escapeHtml(this.voiceFeedbackRo)}</div>` : ''}
         `
             : ''
         }
@@ -778,7 +795,7 @@ export class TutoreAgenticStation {
     // Speak playable words on the current card in context order
     this.container.querySelector('#btnSpeakCard')?.addEventListener('click', () => {
       const playableWords = this.currentGrammarLesson.colorCodedWords
-        .map((w) => this.cleanDisplay(w.word))
+        .map((w) => this.cleanPlainText(w.word))
         .filter((w) => sound.hasRecordedAudio(w));
 
       if (playableWords.length > 0) {
@@ -788,7 +805,7 @@ export class TutoreAgenticStation {
           }, i * 1150);
         });
       } else {
-        sound.speakRomanian(this.cleanDisplay(this.currentGrammarLesson.sentenceFullText));
+        sound.speakRomanian(this.cleanPlainText(this.currentGrammarLesson.sentenceFullText));
       }
     });
 
@@ -810,9 +827,9 @@ export class TutoreAgenticStation {
         const wordObj = this.currentGrammarLesson.colorCodedWords[idx];
         sound.playWoodenTap();
         if (wordObj) {
-          const cleanWord = this.cleanDisplay(wordObj.word);
-          if (sound.hasRecordedAudio(cleanWord)) {
-            sound.speakRomanian(cleanWord);
+          const plainWord = this.cleanPlainText(wordObj.word);
+          if (sound.hasRecordedAudio(plainWord)) {
+            sound.speakRomanian(plainWord);
           }
         }
         this.render();
@@ -894,7 +911,14 @@ export class TutoreAgenticStation {
           if (res.matchedHypothesis && res.matchedHypothesis.trim().length > 1) {
             this.voiceFeedbackRo = '';
             void this.advanceToNextRepetitionOrNugget(res.matchedHypothesis);
+          } else {
+            this.voiceFeedbackRo = '🌬️ Nu am prins clar — scrie întrebarea sau mai încearcă!';
+            this.render();
           }
+        },
+        onMountainWindNeeded: (messageRo) => {
+          this.voiceFeedbackRo = messageRo || '🌬️ Microfonul nu este disponibil — scrie întrebarea ta mai jos!';
+          this.render();
         },
       });
     });

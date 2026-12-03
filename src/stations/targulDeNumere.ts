@@ -376,20 +376,11 @@ export class TargulDeNumereStation {
       btn.classList.add('shake');
       setTimeout(() => btn.classList.remove('shake'), 450);
 
-      const result = AdaptiveEngine.recordAttempt(profileId, 'numere', false);
-
-      if (result.demoted) {
-        const currentTier = TIER_METAS[result.currentLevel];
-        this.onStateChange({
-          prompt: `Aproape! ${hint} Miorița te ajută: coborâm la nivelul <strong>${currentTier.badge}</strong> ca să prinzi curaj!`,
-          score: this.score,
-        });
-      } else {
-        this.onStateChange({
-          prompt: `Aproape! ${hint} Încearcă din nou!`,
-          score: this.score,
-        });
-      }
+      AdaptiveEngine.recordAttempt(profileId, 'numere', false);
+      this.onStateChange({
+        prompt: `Aproape! ${hint} Încearcă din nou!`,
+        score: this.score,
+      });
     }
   }
 }

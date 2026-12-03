@@ -6,7 +6,6 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
 }
 
 body {
@@ -2036,4 +2035,23 @@ body {
   border: 2px solid var(--gold-bell);
   border-radius: var(--radius-md);
   padding: 12px 14px;
+}
+
+
+button,
+.tier-pill,
+.child-profile-card,
+.avatar-opt-btn {
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

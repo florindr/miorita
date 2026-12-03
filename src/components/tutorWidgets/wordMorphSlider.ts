@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/wordMorphSlider.ts — W1: Atelierul de Transformare (CAS, ART, AGR)
 // Interactive slider & tap-morph transforming English-shaped traps into inflected Romanian endings.
 
@@ -47,17 +48,17 @@ export class WordMorphSliderWidget {
     this.container.innerHTML = `
       <div class="tutor-widget-card tutor-widget-morph" data-widget="WordMorphSlider">
         <div class="tutor-widget-header">
-          <span class="tutor-widget-badge">✨ Atelierul de Transformare · ${this.config.category}</span>
+          <span class="tutor-widget-badge">✨ Atelierul de Transformare · ${escapeHtml(this.config.category)}</span>
           <span class="tutor-widget-reward">${this.morphed ? '🌟 +3 Ochiuri de Aur!' : 'Glisează sau atinge pentru a transforma'}</span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         <div class="tutor-morph-stage ${this.morphed ? 'is-morphed' : 'is-trap'}">
           <div class="tutor-morph-comparison">
             <div class="tutor-morph-box trap-box ${!this.morphed ? 'active' : 'faded'}">
               <div class="morph-box-label">🇬🇧 Forma după engleză (Capcană)</div>
-              <div class="morph-box-phrase">${this.config.englishTrapRo}</div>
+              <div class="morph-box-phrase">${escapeHtml(this.config.englishTrapRo)}</div>
             </div>
 
             <div class="tutor-morph-arrow">${this.morphed ? '🌟➔' : '⚡➔'}</div>
@@ -67,7 +68,7 @@ export class WordMorphSliderWidget {
               <div class="morph-box-phrase">
                 ${
                   this.morphed
-                    ? `<span class="morph-stem">${this.config.stemText}</span><span class="morph-suffix-pill">${this.config.suffixHighlight}</span>`
+                    ? `<span class="morph-stem">${escapeHtml(this.config.stemText)}</span><span class="morph-suffix-pill">${escapeHtml(this.config.suffixHighlight)}</span>`
                     : `<span class="morph-placeholder">Trage glisorul spre dreapta...</span>`
                 }
               </div>
@@ -86,7 +87,7 @@ export class WordMorphSliderWidget {
             />
             <div class="tutor-morph-buttons">
               <button type="button" id="wordMorphTapBtn" class="tutor-widget-primary-btn">
-                ${this.morphed ? `🔊 Ascultă: „${this.config.morphedCorrectRo}”` : `✨ Transformă în „${this.config.morphedCorrectRo}”`}
+                ${this.morphed ? `🔊 Ascultă: „${escapeHtml(this.config.morphedCorrectRo)}”` : `✨ Transformă în „${escapeHtml(this.config.morphedCorrectRo)}”`}
               </button>
               <button type="button" id="wordMorphSlowBtn" class="tutor-widget-secondary-btn" title="Ascultă mai rar (0.85x)">
                 🐢 Mai rar
@@ -98,8 +99,8 @@ export class WordMorphSliderWidget {
             this.morphed
               ? `
             <div class="tutor-widget-insight">
-              <p class="insight-ro">💡 <strong>Secretul Meșterului:</strong> ${this.config.explanationRo}</p>
-              <p class="insight-en">🌉 <em>UK Bridge:</em> ${this.config.bridgeEn}</p>
+              <p class="insight-ro">💡 <strong>Secretul Meșterului:</strong> ${escapeHtml(this.config.explanationRo)}</p>
+              <p class="insight-en">🌉 <em>UK Bridge:</em> ${escapeHtml(this.config.bridgeEn)}</p>
             </div>
           `
               : ''

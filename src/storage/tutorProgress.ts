@@ -4,6 +4,7 @@
 import seedProgressJson from '../../content/tutor/tudor-progress.json';
 import yearPlanJson from '../../content/tutor/year-plan.json';
 import { MioritaDB } from './db';
+import { readScopedStorage, writeScopedStorage } from './profileScope';
 
 export type CampfireState = 'unlit' | 'glowing' | 'blazing' | 'super_scantei';
 
@@ -187,7 +188,7 @@ export class TutorProgressManager {
   static getState(referenceDateStr?: string): TutorYearProgress {
     let state: TutorYearProgress;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = readScopedStorage(STORAGE_KEY);
       if (raw) {
         state = JSON.parse(raw);
       } else {
@@ -212,7 +213,7 @@ export class TutorProgressManager {
 
   static saveState(state: TutorYearProgress): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      writeScopedStorage(STORAGE_KEY, JSON.stringify(state));
     } catch {}
     MioritaDB.saveTutorProgress(state).catch(() => {});
   }
@@ -424,24 +425,24 @@ export class TutorProgressManager {
 
   private static syncWithVillageRewards(state: TutorYearProgress, addedStitches: number): void {
     try {
-      const currentStitches = parseInt(localStorage.getItem('miorita_stitches') || '14', 10);
-      localStorage.setItem('miorita_stitches', String(currentStitches + addedStitches));
+      const currentStitches = parseInt(readScopedStorage('miorita_stitches') || '14', 10);
+      writeScopedStorage('miorita_stitches', String(currentStitches + addedStitches));
 
       const existingMotifs: string[] = JSON.parse(
-        localStorage.getItem('miorita_unlocked_motifs') || '["roata_soarelui","pomul_vietii","coarnele_berbecului"]'
+        readScopedStorage('miorita_unlocked_motifs') || '["roata_soarelui","pomul_vietii","coarnele_berbecului"]'
       );
       for (const m of state.unlockedMotifs) {
         if (!existingMotifs.includes(m)) existingMotifs.push(m);
       }
-      localStorage.setItem('miorita_unlocked_motifs', JSON.stringify(existingMotifs));
+      writeScopedStorage('miorita_unlocked_motifs', JSON.stringify(existingMotifs));
 
       const existingBadges: string[] = JSON.parse(
-        localStorage.getItem('miorita_badges') || '["pastor","vanator"]'
+        readScopedStorage('miorita_badges') || '["pastor","vanator"]'
       );
       for (const b of state.unlockedBadges) {
         if (!existingBadges.includes(b)) existingBadges.push(b);
       }
-      localStorage.setItem('miorita_badges', JSON.stringify(existingBadges));
+      writeScopedStorage('miorita_badges', JSON.stringify(existingBadges));
     } catch {}
   }
 }
