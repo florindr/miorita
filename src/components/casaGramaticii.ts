@@ -9,6 +9,8 @@ import {
   type DailyLessonSlot,
 } from '../content/yearSyllabus';
 import { TutorProgressManager } from '../storage/tutorProgress';
+import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 
 export type GrammarTopic =
   | 'plan_agentic'
@@ -613,6 +615,45 @@ export class CasaGramaticiiModal {
     const progress = TutorProgressManager.getState();
     const completedCount = progress.totalSessionsCompleted;
     const currentRecommendedNum = Math.max(1, Math.min(96, completedCount + 1));
+    const isParentMode = FamilyAuth.isParentUnlocked();
+    const childName = escapeHtml(FamilyAuth.getActiveProfile().name || 'Copil');
+
+    if (!isParentMode) {
+      const nextLesson: DailyLessonSlot = getDailyLessonByNumber(currentRecommendedNum);
+      const nextCpSpec = TutorProgressManager.getCheckpointById(nextLesson.checkpointId);
+      return `
+        <div class="kid-next-lesson-card" data-parent-locked="true" style="background: linear-gradient(135deg, #FFFDF7, #FAF1DF); border: 2.5px solid var(--gold-bell); border-radius: var(--radius-lg); padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--soft-shadow); animation: floatIn 0.2s ease;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="background: var(--walnut); color: #FFF; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;">
+              🎯 LECȚIA DE AZI PENTRU ${childName.toUpperCase()} · #${nextLesson.lessonNumber}
+            </span>
+            <span style="background: #EAF4FB; border: 1.5px solid var(--gen-masculin); color: var(--gen-masculin); font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;">
+              🏔️ ${escapeHtml(nextCpSpec.nameRo)}
+            </span>
+          </div>
+          <h3 style="font-family: var(--font-serif); font-size: 24px; color: var(--walnut); margin: 0;">
+            ${escapeHtml(nextLesson.titleRo)}
+          </h3>
+          <p style="font-size: 15px; color: #5C402B; margin: 0; font-weight: 600; line-height: 1.45;">
+            🌟 ${escapeHtml(nextLesson.learningGoalRo)}
+          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+            <button
+              type="button"
+              class="btn-launch-agentic-lesson"
+              data-lesson-number="${nextLesson.lessonNumber}"
+              style="background: var(--walnut); color: #FFF; border: 2px solid var(--gold-bell); border-radius: 999px; padding: 12px 22px; min-height: 48px; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(62, 42, 30, 0.2);"
+            >
+              🐑 Pornește Lecția #${nextLesson.lessonNumber} (10 Min) ➔
+            </button>
+            <span style="font-size: 12px; color: #7C6A58; font-weight: 700;">
+              🔒 Harta completă de 96 de lecții se vede în Modul Părinte.
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
     const activeLesson: DailyLessonSlot = getDailyLessonByNumber(this.selectedLessonNumber);
     const activeCpSpec = TutorProgressManager.getCheckpointById(activeLesson.checkpointId);
     const relatedPillarTopic =
@@ -710,7 +751,7 @@ export class CasaGramaticiiModal {
               <div style="font-size: 12px; color: var(--walnut); margin-top: 4px; line-height: 1.35;">${activeLesson.tenMinutePlan.min2to5Ro}</div>
             </div>
             <div style="background: #FFF; border: 1.5px solid var(--linen-dark); border-radius: var(--radius-sm); padding: 10px 12px;">
-              <div style="font-size: 11px; font-weight: 800; color: var(--gen-feminin);">⚡ MIN 5–8 · PROFESORUL TUDOR</div>
+              <div style="font-size: 11px; font-weight: 800; color: var(--gen-feminin);">⚡ MIN 5–8 · PROFESORUL ${childName.toUpperCase()}</div>
               <div style="font-size: 12px; color: var(--walnut); margin-top: 4px; line-height: 1.35;">${activeLesson.tenMinutePlan.min5to8Ro}</div>
             </div>
             <div style="background: #FFF; border: 1.5px solid var(--linen-dark); border-radius: var(--radius-sm); padding: 10px 12px;">

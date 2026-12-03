@@ -13,7 +13,8 @@ import {
   type YearCheckpointSpec,
 } from '../storage/tutorProgress';
 import { recordSrsAttempt } from '../storage/srs';
-import { saveCaietEntry } from '../components/caietulLuiTata';
+import { getCaietEntries, saveCaietEntry } from '../components/caietulLuiTata';
+import { mountTutorWidget } from '../components/tutorWidgets';
 import {
   buildTutorScenario,
   type TutorSessionScenario,
@@ -74,6 +75,9 @@ export class TutoreAgenticStation {
   private lastWrongOptionText = '';
   private showAskInputDrawer = false;
   private showNuggetPickerDrawer = false;
+  private showInteractiveWidget = false;
+  private widgetCompleted = false;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
 
   // Live Gemini AI State
   private isThinking = false;
@@ -119,6 +123,14 @@ export class TutoreAgenticStation {
     );
     this.scenario.parolaDeCina = this.activeLesson.parolaDeCinaRo;
 
+    if (options?.lessonNumber) {
+      const matched = CUMULATIVE_NUGGET_LADDER.find(
+        (n) => n.categoryCode === this.activeLesson.category
+      );
+      if (matched) {
+        GrammarProficiencyStore.setActiveNugget(matched.nuggetIndex);
+      }
+    }
     const currentNugget = GrammarProficiencyStore.getCurrentNuggetSpec();
     this.currentPillarId = options?.initialPillarId || currentNugget.pillarId;
     this.currentGrammarLesson = GrammarProficiencyStore.getStarterLessonForNugget(
@@ -397,6 +409,13 @@ export class TutoreAgenticStation {
     this.render();
 
     const prof = GrammarProficiencyStore.getProficiency(this.currentPillarId);
+    const caietHints = getCaietEntries()
+      .slice(0, 3)
+      .map((e) => `${e.said} -> ${e.correct}`);
+    const combinedMistakes = Array.from(new Set([...prof.recentMistakes, ...caietHints])).slice(0, 6);
+
+    const userTurnText = (promptForAi || activeSpec.titleRo).slice(0, 400);
+    this.chatHistory = [...this.chatHistory, { role: 'tudor' as const, text: userTurnText }].slice(-10);
 
     try {
       const response = await fetch('/api/tutor/chat', {
@@ -412,19 +431,22 @@ export class TutoreAgenticStation {
           turnCount: this.agentTurnCount,
           messages: this.chatHistory,
           tudorInput: promptForAi,
-          lessonNumber: activeSpec.nuggetIndex,
-          lessonTitleRo: activeSpec.titleRo,
+          lessonNumber: this.activeLesson.lessonNumber,
+          lessonTitleRo: `${this.activeLesson.titleRo} · ${activeSpec.titleRo}`,
           learningGoalRo: `${activeSpec.coreRuleRo} (${activeSpec.mixesWithRo})`,
           pillarId: this.currentPillarId,
           proficiencyScore: prof.score,
           proficiencyTier: prof.tier,
-          recentMistakes: prof.recentMistakes,
+          recentMistakes: combinedMistakes,
         }),
       });
 
       if (response.ok) {
         const data: AgenticTutorResponse = await response.json();
         this.isThinking = false;
+        if (data.mioritaReplyRo) {
+          this.chatHistory = [...this.chatHistory, { role: 'miorita' as const, text: String(data.mioritaReplyRo).slice(0, 400) }].slice(-10);
+        }
 
         if (data.generatedGrammarLesson) {
           data.generatedGrammarLesson.nuggetIndex = activeSpec.nuggetIndex;
@@ -491,10 +513,7 @@ export class TutoreAgenticStation {
     const cleanExplanation = this.cleanDisplay(lesson.testerQuestion.explanationRo, true);
     const hasWrongAttempt = this.wrongAttemptIndices.length > 0 && !this.testerSolved;
 
-    // Count how many words in the color-coded sentence have recorded studio audio
-    const playableSentenceWords = lesson.colorCodedWords
-      .map((w) => this.cleanPlainText(w.word))
-      .filter((w) => sound.hasRecordedAudio(w));
+
 
     const repDots = [0, 1, 2]
       .map((idx) => {
@@ -515,7 +534,7 @@ export class TutoreAgenticStation {
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 12px; font-weight: 800; color: #7C6A58; text-transform: uppercase; letter-spacing: 0.04em;">
-                ${nuggetSpec.titleRo}
+                Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo)}
               </span>
               <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această pepită">
                 ${repDots}
@@ -525,11 +544,11 @@ export class TutoreAgenticStation {
             <button
               type="button"
               id="btnSpeakCard"
-              title="Cuvintele cu halou auriu 🔊 pot fi ascultate când le atingi!"
+              title="Apasă pentru a asculta propoziția în română!"
               style="background: #FFFDF4; border: 1.5px solid #D4A017; box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.22), 0 0 10px rgba(212, 160, 23, 0.28); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--walnut); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
             >
               <span>🔊</span>
-              <span>${playableSentenceWords.length > 0 ? 'Halou Auriu = Cuvânt cu voce' : 'Ascultă propoziția'}</span>
+              <span>Ascultă propoziția</span>
             </button>
           </div>
 
@@ -685,6 +704,11 @@ export class TutoreAgenticStation {
           `
           }
 
+          ${
+            this.showInteractiveWidget || this.testerSolved
+              ? `<div id="tutorWidgetMount" style="margin-top: 6px;"></div>`
+              : ''
+          }
         </div>
 
         <!-- QUIET, UNOBTRUSIVE FOOTER LINKS BELOW THE CARD -->
@@ -695,6 +719,14 @@ export class TutoreAgenticStation {
             style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
           >
             🧭 Schimbă pepita (${nuggetSpec.nuggetIndex}/10)
+          </button>
+
+          <button
+            type="button"
+            id="btnToggleWidget"
+            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
+          >
+            🧩 ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc interactiv'}
           </button>
 
           <button
@@ -800,9 +832,11 @@ export class TutoreAgenticStation {
 
       if (playableWords.length > 0) {
         playableWords.forEach((word, i) => {
-          setTimeout(() => {
+          const t = setTimeout(() => {
+            this.pendingTimers.delete(t);
             sound.speakRomanian(word);
           }, i * 1150);
+          this.pendingTimers.add(t);
         });
       } else {
         sound.speakRomanian(this.cleanPlainText(this.currentGrammarLesson.sentenceFullText));
@@ -922,5 +956,33 @@ export class TutoreAgenticStation {
         },
       });
     });
+
+    this.container.querySelector('#btnToggleWidget')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.showInteractiveWidget = !this.showInteractiveWidget;
+      this.render();
+    });
+
+    const widgetEl = this.container.querySelector<HTMLElement>('#tutorWidgetMount');
+    const activeWidget = this.scenario.conceptWidget || this.scenario.roleReversalWidget;
+    if (widgetEl && activeWidget) {
+      mountTutorWidget(widgetEl, activeWidget, (res) => {
+        if (!this.widgetCompleted && res.completed) {
+          this.widgetCompleted = true;
+          this.goldenStitchesEarned += res.goldenStitches || 3;
+          this.wins.push(activeWidget.titleRo);
+          if (this.onStateUpdated) this.onStateUpdated();
+        }
+      });
+    }
+  }
+
+  public getChatHistory(): TutorChatMessage[] {
+    return [...this.chatHistory];
+  }
+
+  public destroy(): void {
+    for (const t of this.pendingTimers) clearTimeout(t);
+    this.pendingTimers.clear();
   }
 }

@@ -6,6 +6,7 @@ import {
   CUMULATIVE_NUGGET_LADDER,
 } from '../storage/grammarProficiencyStore';
 import { sound } from '../audio/synth';
+import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
 import { readScopedStorage, writeScopedStorage } from '../storage/profileScope';
 
@@ -91,7 +92,7 @@ export class CaietulLuiTataModal {
                 📓 Caietul lui Tata & Controlul Planului
               </h2>
               <p style="font-size: 12px; color: #7C6A58; margin: 2px 0 0 0;">
-                Pepita activă a lui Tudor: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
+                Pepita activă pentru ${escapeHtml(FamilyAuth.getActiveProfile().name || 'copil')}: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
               </p>
             </div>
             <button id="btnCloseCaiet" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 50%; width: 36px; height: 36px; font-size: 16px; cursor: pointer;">✕</button>

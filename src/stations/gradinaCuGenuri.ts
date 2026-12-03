@@ -39,6 +39,7 @@ export class GradinaCuGenuriStation {
   private currentIndex = 0;
   private usedWordIds: string[] = [];
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isRoundComplete = false;
   private containerElement: HTMLElement | null = null;
@@ -368,7 +369,7 @@ export class GradinaCuGenuriStation {
 
       this.speak(ruleSpoken);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         if (this.currentIndex >= this.currentBatch.length - 1) {
           this.isRoundComplete = true;
         } else {
@@ -384,7 +385,7 @@ export class GradinaCuGenuriStation {
       // GENTLE Socratic Nudge (Zero negative buzzers)
       sound.playGentleNudge();
       wordCard?.classList.add('shake');
-      setTimeout(() => wordCard?.classList.remove('shake'), 450);
+      this.scheduleTimeout(() => wordCard?.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'genuri', false);
       this.onStateChange({
@@ -392,5 +393,18 @@ export class GradinaCuGenuriStation {
         score: this.score,
       });
     }
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

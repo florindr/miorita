@@ -87,6 +87,7 @@ export const CLITIC_ITEMS: CliticItem[] = [
 export class EcoulDinMunteStation {
   private currentIndex = 0;
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isAdvancing = false;
   private currentOptions: string[] = [];
@@ -191,7 +192,7 @@ export class EcoulDinMunteStation {
             score: this.score
           });
 
-          setTimeout(() => {
+          this.scheduleTimeout(() => {
             this.currentIndex++;
             this.render(container);
           }, 1200);
@@ -241,5 +242,18 @@ export class EcoulDinMunteStation {
       this.lastQuestionIndex = -1;
       this.render(container);
     });
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

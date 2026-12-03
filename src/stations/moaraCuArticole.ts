@@ -25,6 +25,7 @@ export class MoaraCuArticoleStation {
   private currentIndex = 0;
   private usedItemIds: string[] = [];
   private score = 0;
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private roundCount = 1;
   private isRoundComplete = false;
   private currentOptions: string[] = [];
@@ -320,7 +321,7 @@ export class MoaraCuArticoleStation {
 
       this.speak(item.articledWord);
 
-      setTimeout(() => {
+      this.scheduleTimeout(() => {
         if (this.currentIndex >= this.currentBatch.length - 1) {
           this.isRoundComplete = true;
         } else {
@@ -334,7 +335,7 @@ export class MoaraCuArticoleStation {
       // Socratic Nudge (Zero negative buzzers)
       sound.playGentleNudge();
       btn.classList.add('shake');
-      setTimeout(() => btn.classList.remove('shake'), 450);
+      this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'articole', false);
       this.onStateChange({
@@ -342,5 +343,18 @@ export class MoaraCuArticoleStation {
         score: this.score,
       });
     }
+  }
+
+  private scheduleTimeout(fn: () => void, ms: number): void {
+    const id = setTimeout(() => {
+      this.pendingTimers.delete(id);
+      fn();
+    }, ms);
+    this.pendingTimers.add(id);
+  }
+
+  public destroy(): void {
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
   }
 }

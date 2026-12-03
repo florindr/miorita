@@ -130,21 +130,31 @@ export function generateAgentEmbedHtml(config: AnyTutorWidgetConfig): string {
     const CONFIG = ${safeJson};
     const stage = document.getElementById('agy-interactive-stage');
     const statusPill = document.getElementById('agy-status-pill');
+    stage.textContent = '';
     if (CONFIG.type === 'WordMorphSlider') {
-      stage.innerHTML = \`
-        <div class="p-3 rounded-lg bg-black/5 mb-3 text-center">
-          <div id="morph-display" class="text-lg font-bold text-amber-800">\${CONFIG.englishTrapRo}</div>
-        </div>
-        <button id="morph-btn" class="w-full min-h-[48px] rounded-xl font-bold bg-amber-600 text-white py-2.5 px-4 shadow cursor-pointer">
-          ✨ Transformă în românește: \${CONFIG.morphedCorrectRo}
-        </button>
-      \`;
-      document.getElementById('morph-btn').onclick = () => {
-        document.getElementById('morph-display').textContent = CONFIG.morphedCorrectRo + ' 🌟';
+      const box = document.createElement('div');
+      box.className = 'p-3 rounded-lg bg-black/5 mb-3 text-center';
+      const disp = document.createElement('div');
+      disp.id = 'morph-display';
+      disp.className = 'text-lg font-bold text-amber-800';
+      disp.textContent = String(CONFIG.englishTrapRo || '');
+      box.appendChild(disp);
+
+      const btn = document.createElement('button');
+      btn.id = 'morph-btn';
+      btn.className = 'w-full min-h-[48px] rounded-xl font-bold bg-amber-600 text-white py-2.5 px-4 shadow cursor-pointer';
+      btn.textContent = '✨ Transformă în românește: ' + String(CONFIG.morphedCorrectRo || '');
+      btn.onclick = () => {
+        disp.textContent = String(CONFIG.morphedCorrectRo || '') + ' 🌟';
         statusPill.textContent = '🌟 +2 Ochiuri de Aur!';
       };
+      stage.appendChild(box);
+      stage.appendChild(btn);
     } else {
-      stage.innerHTML = \`<div class="text-sm font-medium">\${CONFIG.titleRo}</div>\`;
+      const fallback = document.createElement('div');
+      fallback.className = 'text-sm font-medium';
+      fallback.textContent = String(CONFIG.titleRo || '');
+      stage.appendChild(fallback);
     }
   </script>
 </body>

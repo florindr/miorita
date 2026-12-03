@@ -52,7 +52,7 @@ function initApp() {
 
 function renderGameApp() {
   const activeChild = FamilyAuth.getActiveProfile();
-  document.title = `Miorița — Pentru ${activeChild.name}`;
+  document.title = `Miorița — Pentru ${escapeHtml(activeChild.name)}`;
   let currentStation: ActiveStation = 'tutore_agentic';
   let globalScore = parseInt(localStorage.getItem(`miorita_score_${activeChild.id}`) || (activeChild.id === 'prof_tudor' ? localStorage.getItem('miorita_score') : null) || '0', 10);
 
@@ -82,7 +82,7 @@ function renderGameApp() {
 
         <button id="btnProfileSwitch" style="background: var(--linen-card); border: 1.5px solid var(--walnut-light); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--walnut); display: flex; align-items: center; gap: 6px;" title="Schimbă profilul copilului sau intră în zona părinților">
           <span id="activeChildAvatar">${AVATAR_MAP[activeChild.avatar]?.icon || '🐑'}</span>
-          <span id="activeChildName">${activeChild.name} (${activeChild.age} ani)</span>
+          <span id="activeChildName">${escapeHtml(activeChild.name)} (${activeChild.age} ani)</span>
           <span style="font-size: 10px; color: var(--walnut);">▼</span>
         </button>
       </div>
@@ -268,6 +268,7 @@ function refreshHeaderCampfireAndScore() {
 }
 
 let lastStationScore = 0;
+let activeStationInstance: { destroy?: () => void } | null = null;
 
 function applyStationScore(reportedScore: number) {
   const safeScore = Number.isFinite(reportedScore) ? reportedScore : 0;
@@ -281,6 +282,8 @@ function applyStationScore(reportedScore: number) {
 }
 
 function loadStation(station: ActiveStation, lessonNumber?: number) {
+  activeStationInstance?.destroy?.();
+  activeStationInstance = null;
   currentStation = station;
   lastStationScore = 0;
   sound.playWoodenTap();
@@ -301,7 +304,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
   if (station === 'map') {
     renderMapOverview();
   } else if (station === 'tutore_agentic') {
-    new TutoreAgenticStation(
+    activeStationInstance = new TutoreAgenticStation(
       stationRoot,
       hud,
       () => {
@@ -335,6 +338,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
         loadStation('map');
       }
     );
+    activeStationInstance = questStation;
     questStation.render(stationRoot);
   } else if (station === 'gen') {
     hud.say(
@@ -345,6 +349,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = genStation;
     genStation.render(stationRoot);
   } else if (station === 'cas') {
     hud.say(
@@ -355,6 +360,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = casStation;
     casStation.render(stationRoot);
   } else if (station === 'clq') {
     hud.say(
@@ -365,6 +371,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = clqStation;
     clqStation.render(stationRoot);
   } else if (station === 'art') {
     hud.say(
@@ -375,6 +382,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = artStation;
     artStation.render(stationRoot);
   } else if (station === 'sub') {
     hud.say(
@@ -385,6 +393,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = subStation;
     subStation.render(stationRoot);
   } else if (station === 'pos') {
     hud.say(
@@ -395,6 +404,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = posStation;
     posStation.render(stationRoot);
   } else if (station === 'num') {
     hud.say(
@@ -405,6 +415,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = numStation;
     numStation.render(stationRoot);
   } else if (station === 'cli') {
     hud.say(
@@ -415,6 +426,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = cliStation;
     cliStation.render(stationRoot);
   } else if (station === 'agr') {
     hud.say(
@@ -425,12 +437,14 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
       hud.say(state.prompt);
       applyStationScore(state.score);
     });
+    activeStationInstance = agrStation;
     agrStation.render(stationRoot);
   } else if (station === 'stana') {
     hud.say(
       'Iată <strong>Covorul tău românesc</strong>! Fiecare exercițiu rezolvat adaugă fire și modele de lăvicer.'
     );
     const stana = new StanaMioriteiStation(globalScore);
+    activeStationInstance = stana;
     stana.render(stationRoot);
   } else if (station === 'map') {
     renderMapOverview();

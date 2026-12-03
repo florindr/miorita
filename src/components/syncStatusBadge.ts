@@ -1,5 +1,6 @@
 // src/components/syncStatusBadge.ts — Folk Sync Status Badge for Miorița Header
 import { SyncEngine } from '../storage/syncEngine';
+import { FamilyAuth } from '../auth/familyAuth';
 import type { SyncStatusState } from '../storage/syncTypes';
 
 export class SyncStatusBadge {
@@ -46,7 +47,7 @@ export class SyncStatusBadge {
         icon = '🔄';
         text = 'Se așază...';
         statusClass = 'syncing';
-        title = 'Se sincronizează progresul lui Tudor cu norul...';
+        title = `Se sincronizează progresul pentru ${FamilyAuth.getActiveProfile().name || 'copil'} cu norul...`;
         break;
       case 'offline':
         icon = '📡';
