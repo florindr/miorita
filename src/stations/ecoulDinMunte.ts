@@ -5,6 +5,8 @@
 
 import { sound } from '../audio/synth';
 import { shuffleArray } from '../utils/shuffle';
+import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 
 export interface CliticItem {
   id: string;
@@ -85,6 +87,8 @@ export const CLITIC_ITEMS: CliticItem[] = [
 export class EcoulDinMunteStation {
   private currentIndex = 0;
   private score = 0;
+  private roundCount = 1;
+  private isAdvancing = false;
   private currentOptions: string[] = [];
   private lastQuestionIndex = -1;
   private onStateChange: (state: { prompt: string; score: number }) => void;
@@ -98,6 +102,11 @@ export class EcoulDinMunteStation {
   }
 
   render(container: HTMLElement) {
+    this.isAdvancing = false;
+    if (this.currentIndex >= CLITIC_ITEMS.length) {
+      this.renderRoundComplete(container);
+      return;
+    }
     const item = this.getCurrentItem();
     if (this.lastQuestionIndex !== this.currentIndex) {
       this.currentOptions = shuffleArray(item.options);
@@ -123,11 +132,8 @@ export class EcoulDinMunteStation {
             🇬🇧 Cum gândește engleza: <strong>"${item.englishOriginal}"</strong>
           </div>
           <div style="display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span style="font-size: 18px; font-weight: bold; color: var(--gen-feminin); background: rgba(178, 58, 46, 0.08); padding: 6px 16px; border-radius: 8px; border: 1px dashed var(--gen-feminin);">
-              Fără ecou (greșit): „${item.trapSaid}” ❌
-            </span>
             <span style="font-size: 18px; font-weight: bold; color: var(--gen-masculin); background: rgba(30, 91, 153, 0.08); padding: 6px 16px; border-radius: 8px; border: 1px dashed var(--gen-masculin);">
-              Sunetul ecoului: <strong>${item.cliticEcho}</strong> 📢
+              Sunetul ecoului: <strong>${item.cliticEcho}</strong> + <strong>${item.targetObject}</strong> 📢
             </span>
           </div>
         </div>
@@ -169,9 +175,11 @@ export class EcoulDinMunteStation {
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (this.isAdvancing) return;
         const chosen = btn.getAttribute('data-choice');
 
         if (chosen === item.authenticRom) {
+          this.isAdvancing = true;
           sound.playBrassBell();
           sound.speakRomanian(item.authenticRom);
           btn.style.borderColor = 'var(--gen-neutru)';
@@ -198,6 +206,40 @@ export class EcoulDinMunteStation {
           });
         }
       });
+    });
+  }
+
+  private renderRoundComplete(container: HTMLElement) {
+    const childName = escapeHtml(FamilyAuth.getActiveProfile().name);
+    container.innerHTML = `
+      <section class="station-card">
+        <div class="round-complete-stage">
+          <div class="round-complete-icon">⛰️ 🎉</div>
+          <h3>Rond Încheiat cu Bravură!</h3>
+          <p>Bravo, <strong>${childName}</strong>! Ai rezolvat toate cele ${CLITIC_ITEMS.length} ecouri din munți!</p>
+          <div class="round-stats-box">
+            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
+          </div>
+          <div class="round-actions-row">
+            <button id="btnNextRound" class="btn-round-next">⛰️ Rond Nou (${CLITIC_ITEMS.length} Ecouri) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+          </div>
+        </div>
+      </section>
+    `;
+    container.querySelector('#btnNextRound')?.addEventListener('click', () => {
+      sound.playBrassBell();
+      this.roundCount++;
+      this.currentIndex = 0;
+      this.lastQuestionIndex = -1;
+      this.render(container);
+    });
+    container.querySelector('#btnReplayRound')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.currentIndex = 0;
+      this.lastQuestionIndex = -1;
+      this.render(container);
     });
   }
 }

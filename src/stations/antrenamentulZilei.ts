@@ -7,6 +7,7 @@ import { recordSrsAttempt } from '../storage/srs';
 import { getCaietEntries } from '../components/caietulLuiTata';
 import { QUEST_SETS, type QuestQuestion } from '../content/questSets';
 import { shuffleArray } from '../utils/shuffle';
+import { escapeHtml } from '../utils/html';
 
 export class AntrenamentulZileiStation {
   private items: QuestQuestion[] = [];
@@ -16,6 +17,7 @@ export class AntrenamentulZileiStation {
   private onFinished: () => void;
   private sessionScore = 0;
   private selectedSet: number | 'daily' = 'daily';
+  private isAdvancing = false;
 
   constructor(
     onStateChange: (state: { prompt: string; score: number }) => void,
@@ -31,6 +33,7 @@ export class AntrenamentulZileiStation {
     this.currentIndex = 0;
     this.correctCount = 0;
     this.sessionScore = 0;
+    this.isAdvancing = false;
 
     if (setId === 'daily') {
       const caiet = getCaietEntries();
@@ -88,18 +91,18 @@ export class AntrenamentulZileiStation {
         <!-- Quiet Minimal Top Bar -->
         <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px;">
           <span style="font-size: 12px; font-weight: 800; color: #7C6A58; text-transform: uppercase; letter-spacing: 0.04em;">
-            ⚡ ${currentSetMeta ? currentSetMeta.title : 'Antrenament Rapid'} · ${this.currentIndex + 1} / ${this.items.length}
+            ⚡ ${escapeHtml(currentSetMeta ? currentSetMeta.title : 'Antrenament Rapid')} · ${this.currentIndex + 1} / ${this.items.length}
           </span>
           <span style="font-size: 12px; font-weight: 700; color: var(--walnut);">
-            ${item.badge}
+            ${escapeHtml(item.badge)}
           </span>
         </div>
 
         <div>
           <h2 style="font-family: var(--font-serif); font-size: 21px; color: var(--walnut); margin: 0 0 4px 0;">
-            ${item.title}
+            ${escapeHtml(item.title)}
           </h2>
-          <p style="font-size: 14px; color: #5C4E43; margin: 0;">${item.situation}</p>
+          <p style="font-size: 14px; color: #5C4E43; margin: 0;">${escapeHtml(item.situation)}</p>
         </div>
 
         <!-- The Trap Box -->
@@ -108,7 +111,7 @@ export class AntrenamentulZileiStation {
             🇬🇧 Capcana gândită în engleză:
           </div>
           <div style="font-size: 19px; font-weight: 800; color: var(--gen-feminin);">
-            „${item.englishTrap}” ❌
+            „${escapeHtml(item.englishTrap)}” ❌
           </div>
         </div>
 
@@ -120,8 +123,8 @@ export class AntrenamentulZileiStation {
               ? '0 0 0 3px rgba(212, 160, 23, 0.32), 0 0 14px rgba(212, 160, 23, 0.42)'
               : 'none';
             return `
-            <button class="quest-choice-btn" data-choice="${opt}" style="background: #FFF; border: 2px solid var(--walnut-light); box-shadow: ${haloShadow}; border-radius: 14px; padding: 14px 20px; font-family: var(--font-serif); font-size: 20px; font-weight: 800; color: var(--ink-charcoal); cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;">
-              <span>${opt}</span>
+            <button class="quest-choice-btn" data-choice="${escapeHtml(opt)}" style="background: #FFF; border: 2px solid var(--walnut-light); box-shadow: ${haloShadow}; border-radius: 14px; padding: 14px 20px; font-family: var(--font-serif); font-size: 20px; font-weight: 800; color: var(--ink-charcoal); cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;">
+              <span>${escapeHtml(opt)}</span>
               <span style="font-size: 15px;">${hasAudio ? '🔊' : '➔'}</span>
             </button>
           `;
@@ -132,11 +135,12 @@ export class AntrenamentulZileiStation {
 
         <!-- 1-Line Contrastive Note -->
         <div style="font-size: 12px; font-weight: 700; color: #5C4E43; background: var(--linen-card); padding: 8px 14px; border-radius: 10px;">
-          🇬🇧 ${item.bridge}
+          🇬🇧 ${escapeHtml(item.bridge)}
         </div>
       </section>
     `;
 
+    this.isAdvancing = false;
     this.bindEvents(container);
   }
 
@@ -147,9 +151,11 @@ export class AntrenamentulZileiStation {
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (this.isAdvancing) return;
         const chosen = btn.getAttribute('data-choice') || '';
 
         if (chosen === item.authenticRom) {
+          this.isAdvancing = true;
           sound.playBrassBell();
           if (sound.hasRecordedAudio(item.authenticRom)) {
             sound.speakRomanian(item.authenticRom);
@@ -220,7 +226,7 @@ export class AntrenamentulZileiStation {
         </div>
         
         <h2 style="font-family: var(--font-serif); font-size: 28px; color: var(--walnut); margin-bottom: 8px;">
-          ${setName} Finalizat!
+          ${escapeHtml(setName)} Finalizat!
         </h2>
         
         <p style="font-size: 16px; color: #6C5B4F; max-width: 520px; margin: 0 auto 24px; line-height: 1.5;">

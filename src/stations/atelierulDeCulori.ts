@@ -6,6 +6,8 @@
 
 import { sound } from '../audio/synth';
 import { shuffleArray } from '../utils/shuffle';
+import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 
 export interface AgreementItem {
   id: string;
@@ -76,7 +78,7 @@ export const AGREEMENT_ITEMS: AgreementItem[] = [
     englishPhrase: 'the beautiful house',
     englishTrap: 'frumoasa casă (folosit de obicei ca „casa frumoasă”)',
     trapReason: 'În vorbirea de zi cu zi, substantivul vine primul!',
-    authenticRom: 'casa cea frumoasă',
+    authenticRom: 'casa frumoasă',
     options: ['casa frumoasă', 'frumoasă casa', 'frumosul casă'],
     hint: 'Așază întâi casa, apoi cum este ea: „casa frumoasă”!',
     englishBridge: 'English says "beautiful house". Natural everyday Romanian puts the noun first: "casa frumoasă".'
@@ -86,6 +88,8 @@ export const AGREEMENT_ITEMS: AgreementItem[] = [
 export class AtelierulDeCuloriStation {
   private currentIndex = 0;
   private score = 0;
+  private roundCount = 1;
+  private isAdvancing = false;
   private currentOptions: string[] = [];
   private lastQuestionIndex = -1;
   private onStateChange: (state: { prompt: string; score: number }) => void;
@@ -99,6 +103,11 @@ export class AtelierulDeCuloriStation {
   }
 
   render(container: HTMLElement) {
+    this.isAdvancing = false;
+    if (this.currentIndex >= AGREEMENT_ITEMS.length) {
+      this.renderRoundComplete(container);
+      return;
+    }
     const item = this.getCurrentItem();
     if (this.lastQuestionIndex !== this.currentIndex) {
       this.currentOptions = shuffleArray(item.options);
@@ -165,9 +174,11 @@ export class AtelierulDeCuloriStation {
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (this.isAdvancing) return;
         const chosen = btn.getAttribute('data-choice');
 
         if (chosen === item.authenticRom) {
+          this.isAdvancing = true;
           sound.playBrassBell();
           sound.speakRomanian(item.authenticRom);
           btn.style.borderColor = 'var(--gen-neutru)';
@@ -194,6 +205,40 @@ export class AtelierulDeCuloriStation {
           });
         }
       });
+    });
+  }
+
+  private renderRoundComplete(container: HTMLElement) {
+    const childName = escapeHtml(FamilyAuth.getActiveProfile().name);
+    container.innerHTML = `
+      <section class="station-card">
+        <div class="round-complete-stage">
+          <div class="round-complete-icon">🎨 🎉</div>
+          <h3>Rond Încheiat cu Bravură!</h3>
+          <p>Bravo, <strong>${childName}</strong>! Ai potrivit toate cele ${AGREEMENT_ITEMS.length} expresii din Atelierul de Culori.</p>
+          <div class="round-stats-box">
+            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
+          </div>
+          <div class="round-actions-row">
+            <button id="btnNextRound" class="btn-round-next">🎨 Rond Nou (${AGREEMENT_ITEMS.length} Potriviri) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+          </div>
+        </div>
+      </section>
+    `;
+    container.querySelector('#btnNextRound')?.addEventListener('click', () => {
+      sound.playBrassBell();
+      this.roundCount++;
+      this.currentIndex = 0;
+      this.lastQuestionIndex = -1;
+      this.render(container);
+    });
+    container.querySelector('#btnReplayRound')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.currentIndex = 0;
+      this.lastQuestionIndex = -1;
+      this.render(container);
     });
   }
 }

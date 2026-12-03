@@ -6,6 +6,8 @@ import {
   CUMULATIVE_NUGGET_LADDER,
 } from '../storage/grammarProficiencyStore';
 import { sound } from '../audio/synth';
+import { escapeHtml } from '../utils/html';
+import { readScopedStorage, writeScopedStorage } from '../storage/profileScope';
 
 export interface CaietEntry {
   id: string;
@@ -20,7 +22,7 @@ const STORAGE_KEY = 'miorita_caiet_entries';
 
 export function getCaietEntries(): CaietEntry[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return JSON.parse(readScopedStorage(STORAGE_KEY) || '[]');
   } catch {
     return [];
   }
@@ -34,7 +36,13 @@ export function saveCaietEntry(entry: Omit<CaietEntry, 'id' | 'date'>) {
     date: new Date().toISOString().split('T')[0]
   };
   entries.unshift(newEntry);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  writeScopedStorage(STORAGE_KEY, JSON.stringify(entries));
+  MioritaDB.addCaietEntry({
+    said: newEntry.said,
+    correct: newEntry.correct,
+    category: newEntry.category,
+    source: newEntry.source,
+  }).catch(() => {});
 
   // Persist to local-first IndexedDB and schedule cloud sync
   void MioritaDB.addCaietEntry({
@@ -166,7 +174,7 @@ export class CaietulLuiTataModal {
                   ? `
                 <div style="font-size: 13px; color: var(--walnut); margin-top: 6px;">
                   🍽️ <strong>Parola de Cină (${latestSession.date}):</strong>
-                  <span style="font-weight: 700; color: #1E5B99;">„${latestSession.parolaDeCina}”</span>
+                  <span style="font-weight: 700; color: #1E5B99;">„${escapeHtml(latestSession.parolaDeCina)}”</span>
                 </div>
               `
                   : `<div style="font-size: 12px; color: #6E6259; margin-top: 4px;">Greșelile prinse de Miorița și cele adăugate de tine apar mai jos și sunt prioritizate automat în pepite.</div>`
@@ -223,12 +231,12 @@ export class CaietulLuiTataModal {
                 ${entries.map(e => `
                   <div style="background: #FFF; border: 1.5px solid var(--linen-dark); border-radius: 8px; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                      <span style="background: rgba(178, 58, 46, 0.1); color: var(--gen-feminin); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 8px;">${e.category}</span>
-                      <del style="color: var(--gen-feminin);">${e.said}</del>
+                      <span style="background: rgba(178, 58, 46, 0.1); color: var(--gen-feminin); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 8px;">${escapeHtml(e.category)}</span>
+                      <del style="color: var(--gen-feminin);">${escapeHtml(e.said)}</del>
                       <span style="margin: 0 6px;">➔</span>
-                      <strong style="color: var(--gen-neutru);">${e.correct}</strong>
+                      <strong style="color: var(--gen-neutru);">${escapeHtml(e.correct)}</strong>
                     </div>
-                    <span style="font-size: 11px; color: #999;">${e.date}</span>
+                    <span style="font-size: 11px; color: #999;">${escapeHtml(e.date)}</span>
                   </div>
                 `).join('')}
               </div>

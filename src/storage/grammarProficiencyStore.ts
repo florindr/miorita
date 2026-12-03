@@ -10,6 +10,9 @@ export type GrammarRoleType =
   | 'numeral'
   | 'legatura';
 
+import { readScopedStorage, writeScopedStorage } from './profileScope';
+import { MioritaDB } from './db';
+
 export type CoreGrammarPillarId =
   | 'substantiv'
   | 'adjectiv'
@@ -750,7 +753,7 @@ export const STARTER_CONVERSATIONAL_LESSONS: ConversationalGrammarLesson[] = [
       'În engleză spui „I am 8 years old” și „it makes sense”. În română însă folosim verbul „a avea”: Eu am 8 ani și ideea are sens!',
     secretFormulaRo: '🇬🇧 I am 8 / makes sense ➔ 🇷🇴 Am 8 ani / are sens',
     ukSpagBridgeEn: 'Romanian uses "to have" (a avea) for age and making sense.',
-    sentenceFullText: 'Eu am 8 ani și cartea a mea are sens.',
+    sentenceFullText: 'Eu am 8 ani și o carte a mea are sens.',
     colorCodedWords: [
       {
         word: 'Eu',
@@ -825,7 +828,7 @@ function createInitialDb(): GrammarProficiencyDatabase {
 export class GrammarProficiencyStore {
   static load(): GrammarProficiencyDatabase {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = readScopedStorage(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as GrammarProficiencyDatabase;
         if (parsed && parsed.proficiencyByPillar && Array.isArray(parsed.savedLessons)) {
@@ -850,7 +853,8 @@ export class GrammarProficiencyStore {
   static save(db: GrammarProficiencyDatabase): void {
     db.updatedAt = new Date().toISOString();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      writeScopedStorage(STORAGE_KEY, JSON.stringify(db));
+      MioritaDB.saveGrammarProficiency(db).catch(() => {});
     } catch {
       // Ignore quota errors
     }

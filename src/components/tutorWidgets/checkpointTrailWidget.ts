@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/checkpointTrailWidget.ts — W6: Harta de 1 An & Focul de la Stână
 // End-of-session & Stâna Mioriței visual showing Focul de la Stână, 12-Checkpoint Carpathian trail, and Parola de Cină.
 
@@ -55,10 +56,10 @@ export class CheckpointTrailWidget {
         const statusClass = isDone ? 'cp-done' : isCurrent ? 'cp-active' : 'cp-locked';
         const icon = isDone ? '🌟' : isCurrent ? '🐑' : '🔒';
         return `
-          <div class="carpathian-trail-node ${statusClass}" title="${cp.nameRo} (${cp.primaryCategory})">
+          <div class="carpathian-trail-node ${statusClass}" title="${escapeHtml(cp.nameRo)} (${escapeHtml(cp.primaryCategory)})">
             <div class="trail-node-badge">${icon} P${cp.checkpointId}</div>
-            <div class="trail-node-title">${cp.nameRo.replace(/^Popasul \d+:\s*/, '')}</div>
-            <div class="trail-node-meta">${cp.primaryCategory} · ${cp.requiredSessions} ses.</div>
+            <div class="trail-node-title">${escapeHtml(cp.nameRo.replace(/^Popasul \d+:\s*/, ''))}</div>
+            <div class="trail-node-meta">${escapeHtml(cp.primaryCategory)} · ${cp.requiredSessions} ses.</div>
           </div>
         `;
       })
@@ -67,11 +68,11 @@ export class CheckpointTrailWidget {
     this.container.innerHTML = `
       <div class="tutor-widget-card tutor-widget-trail" data-widget="CheckpointTrailWidget">
         <div class="tutor-widget-header">
-          <span class="tutor-widget-badge">🏔️ Călătoria de 1 An prin Carpați · Sezonul ${this.config.currentSeason}</span>
+          <span class="tutor-widget-badge">🏔️ Călătoria de 1 An prin Carpați · Sezonul ${escapeHtml(String(this.config.currentSeason))}</span>
           <span class="tutor-widget-reward">🌟 +${this.config.goldenStitchesEarned} Ochiuri de Aur țesute!</span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         <div class="trail-campfire-banner state-${this.config.campfireState}">
           <div class="campfire-icon-large">${fire.icon}</div>
@@ -90,7 +91,7 @@ export class CheckpointTrailWidget {
             ? `
           <div class="parola-de-cina-card">
             <div class="parola-header">🍽️ Parola Secretă de Cină pentru Tata:</div>
-            <div class="parola-phrase">„${this.config.parolaDeCina}”</div>
+            <div class="parola-phrase">„${escapeHtml(this.config.parolaDeCina)}”</div>
             <button type="button" id="listenParolaBtn" class="tutor-widget-secondary-btn">
               🔊 Ascultă Parola de Cină
             </button>

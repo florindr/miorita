@@ -39,3 +39,10 @@ Thumbs.db
 # Artifacts & Archives
 artifacts/
 *.zip
+
+# Secrets & Cloudflare local vars
+.dev.vars
+*.pem
+*service-account*.json
+gcp-key*.json
+google-credentials*.json

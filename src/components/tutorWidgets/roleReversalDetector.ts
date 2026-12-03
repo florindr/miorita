@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/roleReversalDetector.ts — W4: Profesorul Tudor (FR-TUT-006)
 // Role-reversal empowerment widget: Miorița makes a silly English-interference mistake on purpose,
 // and Tudor taps the funny word(s) to catch and fix Miorița's error for double golden stitches!
@@ -66,7 +67,7 @@ export class RoleReversalDetectorWidget {
             data-word-idx="${idx}"
             ${this.caught ? 'disabled' : ''}
           >
-            ${this.caught && isMistake ? `❌ ${word}` : word}
+            ${this.caught && isMistake ? `❌ ${escapeHtml(word)}` : escapeHtml(word)}
           </button>
         `;
       })
@@ -81,7 +82,7 @@ export class RoleReversalDetectorWidget {
           </span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         <div class="profesor-miorita-blunder">
           <div class="blunder-avatar">🐑💭 <em>Miorița a încurcat vorbele ca-n engleză:</em></div>
@@ -94,7 +95,7 @@ export class RoleReversalDetectorWidget {
           this.showGentleHint && !this.caught
             ? `
           <div class="tutor-widget-nudge">
-            🔎 <em>Uită-te cu lupa la partea care sună ca tradusă din engleză:</em> caută zona cu <strong>„${this.config.mistakePhraseRo}”</strong>!
+            🔎 <em>Uită-te cu lupa la partea care sună ca tradusă din engleză:</em> caută zona cu <strong>„${escapeHtml(this.config.mistakePhraseRo)}”</strong>!
           </div>
         `
             : ''
@@ -106,12 +107,12 @@ export class RoleReversalDetectorWidget {
           <div class="profesor-stamp-box">
             <div class="stamp-badge">✅ REPARAT DE PROFESORUL TUDOR</div>
             <div class="stamp-comparison">
-              <span class="stamp-old">„${this.config.mistakePhraseRo}”</span>
+              <span class="stamp-old">„${escapeHtml(this.config.mistakePhraseRo)}”</span>
               <span class="stamp-arrow">➔</span>
-              <span class="stamp-new">„${this.config.correctedPhraseRo}”</span>
+              <span class="stamp-new">„${escapeHtml(this.config.correctedPhraseRo)}”</span>
             </div>
-            <div class="stamp-full-sentence">🔊 <strong>Propoziția corectă:</strong> „${this.config.fullCorrectedSentenceRo}”</div>
-            <p class="insight-ro">💡 ${this.config.explanationRo}</p>
+            <div class="stamp-full-sentence">🔊 <strong>Propoziția corectă:</strong> „${escapeHtml(this.config.fullCorrectedSentenceRo)}”</div>
+            <p class="insight-ro">💡 ${escapeHtml(this.config.explanationRo)}</p>
           </div>
         `
             : ''

@@ -565,14 +565,14 @@ export class CasaGramaticiiModal {
               .map(
                 (opt, idx) => `
               <button class="grammar-quiz-option-btn ${
-                isAnswered
+                isCorrect
                   ? idx === pillar.quiz.correctIndex
                     ? 'correct'
-                    : idx === answeredIndex
-                    ? 'wrong'
                     : ''
+                  : isAnswered && idx === answeredIndex
+                  ? 'wrong'
                   : ''
-              }" data-index="${idx}" ${isAnswered ? 'disabled' : ''} style="background: #FFF; border: 2px solid var(--walnut-light); border-radius: 999px; padding: 9px 18px; font-weight: 800; font-size: 14px; cursor: pointer;">
+              }" data-index="${idx}" ${isCorrect ? 'disabled' : ''} style="background: #FFF; border: 2px solid var(--walnut-light); border-radius: 999px; padding: 9px 18px; font-weight: 800; font-size: 14px; cursor: ${isCorrect ? 'default' : 'pointer'};">
                 ${opt}
               </button>
             `

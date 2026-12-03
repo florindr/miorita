@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/widgetTypes.ts — Shared Types & <agent-embed> HTML Exporter
 // Traces to: FR-VIS-001..004, Design §3
 
@@ -103,26 +104,26 @@ export interface TutorWidgetResult {
  * using the allowlisted Tailwind CDN and semantic CSS variables (`FR-VIS-004`).
  */
 export function generateAgentEmbedHtml(config: AnyTutorWidgetConfig): string {
-  const safeJson = JSON.stringify(config).replace(/</g, '\\u003c');
+  const safeJson = JSON.stringify(config).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
   return `<!DOCTYPE html>
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${config.titleRo}</title>
+  <title>${escapeHtml(config.titleRo)}</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 </head>
 <body class="bg-transparent text-[var(--foreground,#23262F)] antialiased p-3 select-none">
   <div id="agy-widget-root" class="bg-[var(--card,#FBF6EC)] border border-[var(--border,#D9CEB8)] rounded-xl p-4 shadow-sm max-w-xl mx-auto">
     <div class="flex items-center justify-between gap-2 mb-3">
       <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700">
-        🐑 Atelierul Mioriței · ${config.type}
+        🐑 Atelierul Mioriței · ${escapeHtml(config.type)}
       </span>
       <span id="agy-status-pill" class="text-xs font-semibold text-[var(--muted-foreground,#5C5E66)]">
         Atinge pentru a transforma ✨
       </span>
     </div>
-    <h3 class="text-base font-bold mb-2">${config.titleRo}</h3>
+    <h3 class="text-base font-bold mb-2">${escapeHtml(config.titleRo)}</h3>
     <div id="agy-interactive-stage" class="my-3"></div>
   </div>
   <script>

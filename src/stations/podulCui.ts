@@ -164,7 +164,7 @@ export class PodulCuiStation {
         <div class="bridge-box">
           <span class="bridge-flag">🇬🇧</span>
           <div>
-            <strong>Sfatul lui Miorița: </strong>
+            <strong>Sfatul Mioriței: </strong>
             <span>${item.englishBridge}</span>
           </div>
         </div>
@@ -342,7 +342,7 @@ export class PodulCuiStation {
       dropZone.style.color = 'var(--gen-feminin)';
       dropZone.classList.add('shake');
 
-      const result = AdaptiveEngine.recordAttempt(profileId, 'cui', false);
+      AdaptiveEngine.recordAttempt(profileId, 'cui', false);
 
       setTimeout(() => {
         dropZone.classList.remove('shake');
@@ -350,18 +350,10 @@ export class PodulCuiStation {
         dropZone.style.color = 'var(--gen-neutru)';
       }, 500);
 
-      if (result.demoted) {
-        const currentTier = TIER_METAS[result.currentLevel];
-        this.onStateChange({
-          prompt: `Aproape! ${item.hint} Miorița te ajută: coborâm la nivelul <strong>${currentTier.badge}</strong> ca să prinzi curaj!`,
-          score: this.score,
-        });
-      } else {
-        this.onStateChange({
-          prompt: `Aproape! ${item.hint} Încearcă altă scândură!`,
-          score: this.score,
-        });
-      }
+      this.onStateChange({
+        prompt: `Aproape! ${item.hint} Încearcă altă scândură!`,
+        score: this.score,
+      });
     }
   }
 }

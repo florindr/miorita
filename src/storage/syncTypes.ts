@@ -7,7 +7,8 @@ export type MioritaDomain =
   | 'caiet'
   | 'rug'
   | 'settings'
-  | 'tutor_progress';
+  | 'tutor_progress'
+  | 'grammar_proficiency';
 
 export interface DomainDelta {
   domain: MioritaDomain;
@@ -25,6 +26,12 @@ export interface SyncPushResponse {
   success: boolean;
   syncedDomains: string[];
   serverTimestamp: number;
+  conflicts?: Array<{
+    domain: MioritaDomain;
+    serverVersion: number;
+    serverPayload: Record<string, any>;
+    serverUpdatedAt: number;
+  }>;
   errors?: Record<string, string>;
 }
 

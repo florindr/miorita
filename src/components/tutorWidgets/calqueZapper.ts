@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/calqueZapper.ts — W2: Prinzătorul de Englezisme (CLQ, ORD)
 // Interactive speech-bubble zapper where Tudor taps each English calque chip to morph it into golden Romanian.
 
@@ -63,7 +64,7 @@ export class CalqueZapperWidget {
             data-zap-idx="${idx}"
           >
             <span class="zap-chip-icon">${isZapped ? '🌟' : '⚡'}</span>
-            <span class="zap-chip-text">${isZapped ? kw.fix : `${kw.trap} ➔ ?`}</span>
+            <span class="zap-chip-text">${isZapped ? escapeHtml(kw.fix) : `${escapeHtml(kw.trap)} ➔ ?`}</span>
           </button>
         `;
       })
@@ -72,20 +73,20 @@ export class CalqueZapperWidget {
     this.container.innerHTML = `
       <div class="tutor-widget-card tutor-widget-zapper" data-widget="CalqueZapper">
         <div class="tutor-widget-header">
-          <span class="tutor-widget-badge">⚡ Prinzătorul de Englezisme · ${this.config.category}</span>
+          <span class="tutor-widget-badge">⚡ Prinzătorul de Englezisme · ${escapeHtml(this.config.category)}</span>
           <span class="tutor-widget-reward">
             ${allDone ? '🌟 +3 Ochiuri de Aur!' : `Prinse: ${this.zappedIndices.size} / ${this.config.zappedKeywords.length}`}
           </span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         <div class="calque-bubble-display ${allDone ? 'is-repaired' : 'is-calque'}">
           <div class="bubble-speaker">
             ${allDone ? '🐑 Miorița (Română Curată):' : '🤖 Roboțelul din Londra (Tradus cuvânt cu cuvânt):'}
           </div>
           <div class="bubble-sentence">
-            „${allDone ? this.config.naturalBubbleRo : this.config.calqueBubbleRo}”
+            „${escapeHtml(allDone ? this.config.naturalBubbleRo : this.config.calqueBubbleRo)}”
           </div>
         </div>
 
@@ -101,8 +102,8 @@ export class CalqueZapperWidget {
           allDone
             ? `
           <div class="tutor-widget-insight">
-            <p class="insight-ro">💡 <strong>De ce?</strong> ${this.config.explanationRo}</p>
-            <p class="insight-en">🌉 <em>UK Bridge:</em> ${this.config.bridgeEn}</p>
+            <p class="insight-ro">💡 <strong>De ce?</strong> ${escapeHtml(this.config.explanationRo)}</p>
+            <p class="insight-en">🌉 <em>UK Bridge:</em> ${escapeHtml(this.config.bridgeEn)}</p>
           </div>
         `
             : ''

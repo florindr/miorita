@@ -4,6 +4,8 @@
 // Mechanic: 4 wooden buckets at the well (al, a, ai, ale); Tudor draws water with the bucket matching the noun.
 
 import { sound } from '../audio/synth';
+import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 
 export interface PossessiveItem {
   id: string;
@@ -36,27 +38,38 @@ export const POSSESSIVE_ITEMS: PossessiveItem[] = [
   },
   {
     id: 'POS-03',
-    nounPhrase: 'colegii',
+    nounPhrase: 'niște colegi',
     pronoun: 'mei',
     correctBucket: 'ai',
-    fullSentence: 'colegii ai mei',
-    hint: '„Colegii” sunt băieți mulți (masculin plural). Găleata lor este «AI»: colegi AI mei!',
-    englishBridge: 'Masculine plural nouns take AI: prieteni AI mei.'
+    fullSentence: 'niște colegi ai mei',
+    hint: '„Niște colegi” sunt băieți mulți (masculin plural). Găleata lor este «AI»: niște colegi AI mei!',
+    englishBridge: 'Masculine plural nouns with "niște" take AI: niște colegi AI mei.'
   },
   {
     id: 'POS-04',
-    nounPhrase: 'jucăriile',
+    nounPhrase: 'niște jucării',
     pronoun: 'mele',
     correctBucket: 'ale',
-    fullSentence: 'jucăriile ale mele',
-    hint: '„Jucăriile” sunt fete multe (feminin plural). Găleata lor este «ALE»: jucării ALE mele!',
-    englishBridge: 'Feminine plural nouns take ALE: jucării ALE mele.'
+    fullSentence: 'niște jucării ale mele',
+    hint: '„Niște jucării” sunt fete multe (feminin plural). Găleata lor este «ALE»: niște jucării ALE mele!',
+    englishBridge: 'Feminine plural nouns with "niște" take ALE: niște jucării ALE mele.'
+  },
+  {
+    id: 'POS-05',
+    nounPhrase: 'un câine',
+    pronoun: 'tău',
+    correctBucket: 'al',
+    fullSentence: 'un câine al tău',
+    hint: '„Un câine” este un băiat (masculin singular). Găleata lui este «AL»: un câine AL tău!',
+    englishBridge: 'Masculine singular nouns take AL: un câine AL tău (a dog of yours).'
   }
 ];
 
 export class FantanaPosesivelorStation {
   private currentIndex = 0;
   private score = 0;
+  private roundCount = 1;
+  private isAdvancing = false;
   private onStateChange: (state: { prompt: string; score: number }) => void;
 
   constructor(onStateChange: (state: { prompt: string; score: number }) => void) {
@@ -73,6 +86,11 @@ export class FantanaPosesivelorStation {
   }
 
   render(container: HTMLElement) {
+    this.isAdvancing = false;
+    if (this.currentIndex >= POSSESSIVE_ITEMS.length) {
+      this.renderRoundComplete(container);
+      return;
+    }
     const item = this.getCurrentItem();
 
     container.innerHTML = `
@@ -106,25 +124,25 @@ export class FantanaPosesivelorStation {
           <button class="bucket-btn" data-bucket="al" style="background: #FFF; border: 2.5px solid var(--gen-masculin); border-radius: var(--radius-md); padding: 16px 12px; font-family: var(--font-serif); font-size: 24px; font-weight: bold; color: var(--gen-masculin); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: var(--soft-shadow);">
             <span>🪣</span>
             <span>al</span>
-            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">masc. sg.</span>
+            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">un băiat</span>
           </button>
 
           <button class="bucket-btn" data-bucket="a" style="background: #FFF; border: 2.5px solid var(--gen-feminin); border-radius: var(--radius-md); padding: 16px 12px; font-family: var(--font-serif); font-size: 24px; font-weight: bold; color: var(--gen-feminin); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: var(--soft-shadow);">
             <span>🪣</span>
             <span>a</span>
-            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">fem. sg.</span>
+            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">o fată</span>
           </button>
 
           <button class="bucket-btn" data-bucket="ai" style="background: #FFF; border: 2.5px solid var(--walnut); border-radius: var(--radius-md); padding: 16px 12px; font-family: var(--font-serif); font-size: 24px; font-weight: bold; color: var(--walnut); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: var(--soft-shadow);">
             <span>🪣</span>
             <span>ai</span>
-            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">masc. pl.</span>
+            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">doi băieți</span>
           </button>
 
           <button class="bucket-btn" data-bucket="ale" style="background: #FFF; border: 2.5px solid var(--gen-neutru); border-radius: var(--radius-md); padding: 16px 12px; font-family: var(--font-serif); font-size: 24px; font-weight: bold; color: var(--gen-neutru); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: var(--soft-shadow);">
             <span>🪣</span>
             <span>ale</span>
-            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">fem. pl.</span>
+            <span style="font-size: 11px; font-weight: normal; opacity: 0.8;">două fete</span>
           </button>
         </div>
 
@@ -156,16 +174,18 @@ export class FantanaPosesivelorStation {
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const bucket = btn.getAttribute('data-bucket');
-        this.handleAttempt(bucket || '', slot, btn as HTMLElement);
+        this.handleAttempt(bucket || '', slot, btn as HTMLElement, container);
       });
     });
   }
 
-  private handleAttempt(selectedBucket: string, slot: HTMLElement, btn: HTMLElement) {
+  private handleAttempt(selectedBucket: string, slot: HTMLElement, btn: HTMLElement, container: HTMLElement) {
+    if (this.isAdvancing) return;
     const item = this.getCurrentItem();
 
     if (selectedBucket === item.correctBucket) {
       // SUCCESS!
+      this.isAdvancing = true;
       sound.playBrassBell();
       btn.style.background = 'var(--gen-neutru-bg)';
       btn.style.borderColor = 'var(--gen-neutru)';
@@ -184,9 +204,8 @@ export class FantanaPosesivelorStation {
       this.speak(item.fullSentence);
 
       setTimeout(() => {
-        this.currentIndex = (this.currentIndex + 1) % POSSESSIVE_ITEMS.length;
-        const root = document.querySelector('#stationRoot') as HTMLElement;
-        if (root) this.render(root);
+        this.currentIndex++;
+        this.render(container);
       }, 1000);
     } else {
       // Socratic Nudge
@@ -199,5 +218,37 @@ export class FantanaPosesivelorStation {
         score: this.score
       });
     }
+  }
+
+  private renderRoundComplete(container: HTMLElement) {
+    const childName = escapeHtml(FamilyAuth.getActiveProfile().name);
+    container.innerHTML = `
+      <section class="station-card">
+        <div class="round-complete-stage">
+          <div class="round-complete-icon">🪣 🎉</div>
+          <h3>Rond Încheiat cu Bravură!</h3>
+          <p>Bravo, <strong>${childName}</strong>! Ai scos toate cele ${POSSESSIVE_ITEMS.length} găleți din Fântâna cu Al-A-Ai-Ale!</p>
+          <div class="round-stats-box">
+            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
+          </div>
+          <div class="round-actions-row">
+            <button id="btnNextRound" class="btn-round-next">🪣 Rond Nou (${POSSESSIVE_ITEMS.length} Găleți) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+          </div>
+        </div>
+      </section>
+    `;
+    container.querySelector('#btnNextRound')?.addEventListener('click', () => {
+      sound.playBrassBell();
+      this.roundCount++;
+      this.currentIndex = 0;
+      this.render(container);
+    });
+    container.querySelector('#btnReplayRound')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.currentIndex = 0;
+      this.render(container);
+    });
   }
 }

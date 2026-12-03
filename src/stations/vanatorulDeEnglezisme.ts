@@ -326,20 +326,11 @@ export class VanatorulDeEnglezismeStation {
       btnElement.classList.add('shake');
       setTimeout(() => btnElement.classList.remove('shake'), 450);
 
-      const result = AdaptiveEngine.recordAttempt(profileId, 'englezisme', false);
-
-      if (result.demoted) {
-        const currentTier = TIER_METAS[result.currentLevel];
-        this.onStateChange({
-          prompt: `Atenție! ${item.hint} Miorița te ajută: coborâm la nivelul <strong>${currentTier.badge}</strong> ca să prinzi curaj!`,
-          score: this.score,
-        });
-      } else {
-        this.onStateChange({
-          prompt: `Atenție! ${item.hint}`,
-          score: this.score,
-        });
-      }
+      AdaptiveEngine.recordAttempt(profileId, 'englezisme', false);
+      this.onStateChange({
+        prompt: `Atenție! ${item.hint}`,
+        score: this.score,
+      });
     }
   }
 }

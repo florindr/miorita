@@ -1,5 +1,13 @@
 // functions/api/auth/google.ts — Cloudflare Pages Function: Google Parent Auth & Family Provisioning
-import { Env, generateToken, hashSecret, hashToken, jsonResponse, parseJwtPayload } from '../_db';
+import {
+  Env,
+  corsPreflightResponse,
+  generateToken,
+  hashSecret,
+  hashToken,
+  jsonResponse,
+  verifyGoogleIdToken,
+} from '../_db';
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
@@ -16,27 +24,31 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let googleSub = '';
 
     if (body.credential) {
-      // Decode Google ID Token payload
-      const payload = parseJwtPayload(body.credential);
-      if (!payload || !payload.sub || !payload.email) {
-        return jsonResponse({ success: false, error: 'Invalid Google credential token' }, 400);
+      const verified = await verifyGoogleIdToken(body.credential, env.GOOGLE_CLIENT_ID);
+      if (!verified) {
+        return jsonResponse({ success: false, error: 'Invalid Google credential token' }, 401, request, env);
       }
-      email = payload.email.toLowerCase();
-      name = payload.name || payload.given_name || 'Parent';
-      googleSub = payload.sub;
+      email = verified.email;
+      name = verified.name || 'Parent';
+      googleSub = verified.sub;
     } else if (body.demoUser) {
-      // Dev/Demo fallback for testing without Google Cloud OAuth configuration
-      email = body.demoUser.email.toLowerCase();
-      name = body.demoUser.name || 'Demo Parent';
+      if (env.ALLOW_DEMO_AUTH !== 'true') {
+        return jsonResponse({ success: false, error: 'Demo authentication is disabled' }, 403, request, env);
+      }
+      const demoEmail = String(body.demoUser.email || '').trim().toLowerCase();
+      if (!demoEmail || !demoEmail.includes('@')) {
+        return jsonResponse({ success: false, error: 'Valid demo email required' }, 400, request, env);
+      }
+      email = demoEmail;
+      name = String(body.demoUser.name || 'Demo Parent').trim().slice(0, 60);
       googleSub = 'demo-' + email;
     } else {
-      return jsonResponse({ success: false, error: 'Missing credential' }, 400);
+      return jsonResponse({ success: false, error: 'Missing credential' }, 400, request, env);
     }
 
-    const deviceName = body.deviceName || 'Web Client';
+    const deviceName = String(body.deviceName || 'Web Client').slice(0, 80);
     const db = env.MIORITA_DB || env.CLAWEY_DB;
 
-    // Synthetic fallback when running in local vite dev server without Cloudflare D1
     if (!db) {
       const syntheticToken = generateToken();
       const familyId = 'fam_' + googleSub.slice(0, 12);
@@ -48,34 +60,33 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         avatar: 'lamb',
         dominantLanguage: 'en-GB',
       };
-
-      return jsonResponse({
-        success: true,
-        token: syntheticToken,
-        family: {
-          id: familyId,
-          email,
-          name,
-          hasPin: true,
+      return jsonResponse(
+        {
+          success: true,
+          token: syntheticToken,
+          family: { id: familyId, email, name, hasPin: true },
+          profiles: [defaultProfile],
+          activeProfile: defaultProfile,
         },
-        profiles: [defaultProfile],
-        activeProfile: defaultProfile,
-      });
+        200,
+        request,
+        env
+      );
     }
 
     const now = Date.now();
 
-    // 1. Find or create family record
+    // Strictly look up by verified google_sub ONLY (never OR parent_email)
     let family = await db
-      .prepare('SELECT * FROM families WHERE google_sub = ? OR parent_email = ? LIMIT 1')
-      .bind(googleSub, email)
+      .prepare('SELECT * FROM families WHERE google_sub = ? LIMIT 1')
+      .bind(googleSub)
       .first<any>();
 
-    let familyId = family?.id;
+    let familyId: string = family?.id;
 
     if (!family) {
       familyId = 'fam_' + crypto.randomUUID().slice(0, 12);
-      const defaultPinHash = await hashSecret('1234'); // Default initial parent PIN
+      const defaultPinHash = await hashSecret('1234');
       await db
         .prepare(`
           INSERT INTO families (id, google_sub, parent_email, parent_name, parent_pin_hash, created_at, updated_at)
@@ -85,15 +96,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         .run();
     }
 
-    // 2. Query child profiles for this family
     const profilesResult = await db
       .prepare('SELECT * FROM child_profiles WHERE family_id = ? ORDER BY created_at ASC')
       .bind(familyId)
       .all<any>();
 
     let profiles = profilesResult.results || [];
-
-    // If first time family is created, auto-seed with Tudor (or first child)
     if (profiles.length === 0) {
       const childId = 'prof_' + crypto.randomUUID().slice(0, 8);
       await db
@@ -117,8 +125,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
 
     const activeProfile = profiles[0];
-
-    // 3. Issue device session token (90 days validity)
     const rawToken = generateToken();
     const tokenHash = await hashToken(rawToken);
     const expiresAt = now + 90 * 24 * 60 * 60 * 1000;
@@ -131,37 +137,42 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       .bind(crypto.randomUUID(), familyId, activeProfile.id, tokenHash, deviceName, now, expiresAt)
       .run();
 
-    return jsonResponse({
-      success: true,
-      token: rawToken,
-      family: {
-        id: familyId,
-        email,
-        name,
-        hasPin: true,
+    return jsonResponse(
+      {
+        success: true,
+        token: rawToken,
+        family: { id: familyId, email, name, hasPin: true },
+        profiles: profiles.map((p) => ({
+          id: p.id,
+          familyId: p.family_id,
+          name: p.name,
+          age: p.age,
+          avatar: p.avatar,
+          dominantLanguage: p.dominant_language,
+        })),
+        activeProfile: {
+          id: activeProfile.id,
+          familyId: activeProfile.family_id,
+          name: activeProfile.name,
+          age: activeProfile.age,
+          avatar: activeProfile.avatar,
+          dominantLanguage: activeProfile.dominant_language,
+        },
       },
-      profiles: profiles.map((p) => ({
-        id: p.id,
-        familyId: p.family_id,
-        name: p.name,
-        age: p.age,
-        avatar: p.avatar,
-        dominantLanguage: p.dominant_language,
-      })),
-      activeProfile: {
-        id: activeProfile.id,
-        familyId: activeProfile.family_id,
-        name: activeProfile.name,
-        age: activeProfile.age,
-        avatar: activeProfile.avatar,
-        dominantLanguage: activeProfile.dominant_language,
-      },
-    });
+      200,
+      request,
+      env
+    );
   } catch (err: any) {
-    return jsonResponse({ success: false, error: err?.message || 'Google authentication failed' }, 500);
+    return jsonResponse(
+      { success: false, error: err?.message || 'Google authentication failed' },
+      500,
+      request,
+      env
+    );
   }
 }
 
-export async function onRequestOptions(): Promise<Response> {
-  return jsonResponse({}, 204);
+export async function onRequestOptions(context: { request: Request; env: Env }): Promise<Response> {
+  return corsPreflightResponse(context.request, context.env);
 }

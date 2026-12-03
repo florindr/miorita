@@ -1,6 +1,7 @@
 // src/components/familyModal.ts — Family & Child Profile Switcher Modal
 import { FamilyAuth, AVATAR_MAP, type ChildProfile } from '../auth/familyAuth';
 import { sound } from '../audio/synth';
+import { escapeHtml } from '../utils/html';
 
 export class FamilyModal {
   private container: HTMLElement;
@@ -33,7 +34,7 @@ export class FamilyModal {
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--walnut-light); padding-bottom: 12px;">
             <div>
               <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold-bell);">
-                🏡 ${state.family.name || 'Familia Ta'}
+                🏡 ${escapeHtml(state.family.name || 'Familia Ta')}
               </span>
               <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 2px 0 0;">
                 Profiluri Copii & Părinte
@@ -76,12 +77,12 @@ export class FamilyModal {
             const isSelected = p.id === active.id;
             const avatarInfo = AVATAR_MAP[p.avatar] || AVATAR_MAP.lamb;
             return `
-              <div class="child-profile-card" data-id="${p.id}" style="background: ${isSelected ? 'linear-gradient(135deg, #FFF9EB 0%, #FFF3D6 100%)' : '#FFF'}; border: 2.5px solid ${isSelected ? 'var(--gold-bell)' : 'var(--walnut-light)'}; border-radius: var(--radius-md); padding: 16px; text-align: center; cursor: pointer; box-shadow: ${isSelected ? '0 6px 16px rgba(212, 160, 23, 0.25)' : 'none'}; transition: all 0.2s;">
+              <div class="child-profile-card" data-id="${escapeHtml(p.id)}" style="background: ${isSelected ? 'linear-gradient(135deg, #FFF9EB 0%, #FFF3D6 100%)' : '#FFF'}; border: 2.5px solid ${isSelected ? 'var(--gold-bell)' : 'var(--walnut-light)'}; border-radius: var(--radius-md); padding: 16px; text-align: center; cursor: pointer; box-shadow: ${isSelected ? '0 6px 16px rgba(212, 160, 23, 0.25)' : 'none'}; transition: all 0.2s;">
                 <div style="font-size: 42px; margin-bottom: 6px;">
                   ${avatarInfo.icon}
                 </div>
                 <div style="font-family: var(--font-serif); font-size: 18px; font-weight: bold; color: var(--walnut); margin-bottom: 2px;">
-                  ${p.name}
+                  ${escapeHtml(p.name)}
                 </div>
                 <div style="font-size: 12px; color: #7E6C5F; font-weight: 600;">
                   ${p.age} ani • ${avatarInfo.label}
@@ -152,10 +153,10 @@ export class FamilyModal {
         <div style="background: var(--linen-card); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div>
             <div style="font-family: var(--font-serif); font-size: 16px; font-weight: bold; color: var(--walnut);">
-              ${state.family.name}
+              ${escapeHtml(state.family.name)}
             </div>
             <div style="font-size: 12px; color: #6E5D4F;">
-              Email părinte: <strong>${state.family.email}</strong> • PIN Parental: <strong>Activat (••••)</strong>
+              Email părinte: <strong>${escapeHtml(state.family.email)}</strong> • PIN Parental: <strong>Activat (••••)</strong>
             </div>
           </div>
           <div style="display: flex; gap: 8px;">
@@ -295,20 +296,29 @@ export class FamilyModal {
       }
     });
 
-    // Google Sign-In Demo/Simulation button
+    // Google Sign-In (demo prompt strictly gated to local dev mode)
     this.container.querySelector('#btnGoogleAuth')?.addEventListener('click', async () => {
-      const demoEmail = prompt('Introdu adresa de email (Google) a părintelui:', 'prieten@exemplu.ro');
+      const isDev = Boolean((import.meta as any).env?.DEV);
+      if (!isDev) {
+        alert('Autentificarea Google necesită configurarea OAuth (VITE_GOOGLE_CLIENT_ID) în producție.');
+        return;
+      }
+      const demoEmail = prompt('Introdu adresa de email (Google) a părintelui (DEV):', 'prieten@exemplu.ro');
       if (!demoEmail) return;
       const demoName = prompt('Numele tău sau al familiei:', 'Familia ' + demoEmail.split('@')[0]);
 
-      await FamilyAuth.loginWithGoogle(undefined, {
+      const ok = await FamilyAuth.loginWithGoogle(undefined, {
         email: demoEmail,
         name: demoName || 'Părinte',
       });
 
-      sound.playBrassBell();
-      alert(`Bine ai venit, ${demoName || demoEmail}! Spațiul familiei tale a fost creat.`);
-      this.render();
+      if (ok) {
+        sound.playBrassBell();
+        alert(`Bine ai venit, ${demoName || demoEmail}! Spațiul familiei tale a fost creat.`);
+        this.render();
+      } else {
+        alert('Autentificarea demo este dezactivată pe server.');
+      }
     });
 
     // Logout / Switch Family

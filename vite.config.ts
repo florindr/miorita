@@ -34,7 +34,7 @@ function mioritaServerPlugin(): Plugin {
           JSON.stringify({
             live: Boolean(key),
             keyConfigured: Boolean(key),
-            model: 'gemini-3.5-flash-lite',
+            model: 'gemini-2.5-flash-lite',
           })
         );
       });
@@ -125,7 +125,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        review: resolve(__dirname, 'review.html'),
       },
     },
   },

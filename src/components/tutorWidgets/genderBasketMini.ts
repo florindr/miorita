@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/genderBasketMini.ts — W5: Trei Coșuri Rapide (GEN)
 // Compact 3-item rapid gender sort into Un-Doi (M), O-Două (F), and Un-Două (Neutru).
 
@@ -76,14 +77,14 @@ export class GenderBasketMiniWidget {
           </span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         ${
           !this.completed && item
             ? `
           <div class="mini-basket-token">
-            <span class="token-emoji">${item.emoji}</span>
-            <span class="token-word">${item.nounRo}</span>
+            <span class="token-emoji">${escapeHtml(item.emoji)}</span>
+            <span class="token-word">${escapeHtml(item.nounRo)}</span>
             <button type="button" id="miniTokenListenBtn" class="tutor-widget-secondary-btn">
               🔊 Ascultă indiciul
             </button>
@@ -108,7 +109,7 @@ export class GenderBasketMiniWidget {
             this.showHint
               ? `
             <div class="tutor-widget-nudge">
-              🐑 <em>Numără cu Miorița:</em> <strong>„${item.countedRo}”</strong>!
+              🐑 <em>Numără cu Miorița:</em> <strong>„${escapeHtml(item.countedRo)}”</strong>!
             </div>
           `
               : ''
@@ -117,7 +118,7 @@ export class GenderBasketMiniWidget {
             : `
           <div class="tutor-widget-insight">
             <p class="insight-ro">🎉 <strong>Toate coșurile sunt pline!</strong> Ai sortat: ${this.config.items
-              .map((i) => `<em>${i.countedRo}</em>`)
+              .map((i) => `<em>${escapeHtml(i.countedRo)}</em>`)
               .join(' · ')}.</p>
           </div>
         `

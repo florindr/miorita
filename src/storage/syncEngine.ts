@@ -5,8 +5,7 @@ import type {
   SyncPushResponse,
   SyncStatusState,
 } from './syncTypes';
-import { MioritaDB } from './db';
-
+import { ALL_SYNC_DOMAINS, MioritaDB } from './db';
 import { FamilyAuth } from '../auth/familyAuth';
 
 export class SyncEngine {
@@ -26,10 +25,9 @@ export class SyncEngine {
       this.setStatus('offline');
     });
 
-    // Auto-sync every 2 minutes when online
     if (!this.syncIntervalId) {
       this.syncIntervalId = setInterval(() => {
-        if (navigator.onLine) {
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
           this.syncNow().catch(() => {});
         }
       }, 120000);
@@ -55,8 +53,9 @@ export class SyncEngine {
   }
 
   static async syncNow(): Promise<boolean> {
-    if (this.isSyncing || !navigator.onLine) {
-      if (!navigator.onLine) this.setStatus('offline');
+    const isOnline = typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean' ? true : navigator.onLine;
+    if (this.isSyncing || !isOnline) {
+      if (!isOnline) this.setStatus('offline');
       return false;
     }
 
@@ -69,18 +68,37 @@ export class SyncEngine {
       const familyId = family?.id || 'fam_default';
       const profileId = activeChild?.id || 'prof_tudor';
       const app = 'miorita';
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...FamilyAuth.getAuthHeaders(),
+      };
 
-      // 1. Collect local deltas to push
-      const localDeltas = await MioritaDB.collectDeltas();
+      // 1. Collect real profile-scoped local deltas to push
+      const localDeltas = await MioritaDB.collectDeltas(profileId);
       if (localDeltas.length > 0) {
         const pushBody = { familyId, profileId, app, deltas: localDeltas };
         const pushRes = await fetch('/api/sync/push', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(pushBody),
         });
 
-        if (pushRes.ok) {
+        if (pushRes.status === 409) {
+          const conflictData: SyncPushResponse = await pushRes.json();
+          if (Array.isArray(conflictData.conflicts)) {
+            for (const c of conflictData.conflicts) {
+              await MioritaDB.applyRemoteDelta(
+                {
+                  domain: c.domain,
+                  version: c.serverVersion,
+                  payload: c.serverPayload,
+                  clientUpdatedAt: c.serverUpdatedAt,
+                },
+                profileId
+              );
+            }
+          }
+        } else if (pushRes.ok) {
           const pushData: SyncPushResponse = await pushRes.json();
           if (!pushData.success) {
             console.warn('Sync push response warning:', pushData.errors);
@@ -88,24 +106,25 @@ export class SyncEngine {
         }
       }
 
-      // 2. Pull remote deltas
-      const domains: MioritaDomain[] = ['attempts', 'srs', 'caiet', 'rug', 'settings'];
+      // 2. Pull remote deltas across all 7 domains
       const domainVersions: Partial<Record<MioritaDomain, number>> = {};
-      for (const d of domains) {
-        domainVersions[d] = MioritaDB.getDomainVersion(d);
+      for (const d of ALL_SYNC_DOMAINS) {
+        domainVersions[d] = MioritaDB.getDomainVersion(d, profileId);
       }
 
       const pullBody = { familyId, profileId, app, domainVersions };
       const pullRes = await fetch('/api/sync/pull', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(pullBody),
       });
 
       if (pullRes.ok) {
         const pullData: SyncPullResponse = await pullRes.json();
-        if (pullData.success && pullData.deltas.length > 0) {
-          // Merge incoming deltas if needed
+        if (pullData.success && Array.isArray(pullData.deltas)) {
+          for (const delta of pullData.deltas) {
+            await MioritaDB.applyRemoteDelta(delta, profileId);
+          }
         }
       }
 
@@ -113,7 +132,8 @@ export class SyncEngine {
       return true;
     } catch (err) {
       console.warn('Sync failed (offline or endpoint unavailable):', err);
-      this.setStatus(navigator.onLine ? 'error' : 'offline');
+      const stillOnline = typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean' ? true : navigator.onLine;
+      this.setStatus(stillOnline ? 'error' : 'offline');
       return false;
     } finally {
       this.isSyncing = false;

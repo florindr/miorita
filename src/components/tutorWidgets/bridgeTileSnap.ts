@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../utils/html';
 // src/components/tutorWidgets/bridgeTileSnap.ts — W3: Podul de Cuvinte (SUB, NUM, POS, CLI)
 // Stream-crossing bridge where Tudor snaps the missing connector tile into place so Miorița can hop across.
 
@@ -62,10 +63,10 @@ export class BridgeTileSnapWidget {
         <button
           type="button"
           class="bridge-plank-btn ${this.snapped && tile === this.config.correctTile ? 'is-correct' : ''}"
-          data-tile="${tile}"
+          data-tile="${escapeHtml(tile)}"
           ${this.snapped ? 'disabled' : ''}
         >
-          🪵 ${tile}
+          🪵 ${escapeHtml(tile)}
         </button>
       `
       )
@@ -74,24 +75,24 @@ export class BridgeTileSnapWidget {
     this.container.innerHTML = `
       <div class="tutor-widget-card tutor-widget-bridge" data-widget="BridgeTileSnap">
         <div class="tutor-widget-header">
-          <span class="tutor-widget-badge">🌉 Podul de Cuvinte · ${this.config.category}</span>
+          <span class="tutor-widget-badge">🌉 Podul de Cuvinte · ${escapeHtml(this.config.category)}</span>
           <span class="tutor-widget-reward">${this.snapped ? '🌟 +3 Ochiuri de Aur!' : 'Alege scândura potrivită'}</span>
         </div>
 
-        <h3 class="tutor-widget-title">${this.config.titleRo}</h3>
+        <h3 class="tutor-widget-title">${escapeHtml(this.config.titleRo)}</h3>
 
         <div class="bridge-stream-stage ${this.snapped ? 'bridge-complete' : ''}">
           <div class="bridge-bank left-bank">
             <span class="miorita-hopper">${this.snapped ? '🌿' : '🐑'}</span>
-            <span class="bank-phrase">${this.config.leftBankRo}</span>
+            <span class="bank-phrase">${escapeHtml(this.config.leftBankRo)}</span>
           </div>
 
           <div class="bridge-gap-slot ${this.snapped ? 'is-filled' : 'is-open'}">
-            ${this.snapped ? `<span class="snapped-plank">✨ ${this.config.correctTile} ✨</span>` : `<span class="gap-question">?</span>`}
+            ${this.snapped ? `<span class="snapped-plank">✨ ${escapeHtml(this.config.correctTile)} ✨</span>` : `<span class="gap-question">?</span>`}
           </div>
 
           <div class="bridge-bank right-bank">
-            <span class="bank-phrase">${this.config.rightBankRo}</span>
+            <span class="bank-phrase">${escapeHtml(this.config.rightBankRo)}</span>
             <span class="miorita-hopper">${this.snapped ? '🐑🎉' : '⛰️'}</span>
           </div>
         </div>
@@ -104,7 +105,7 @@ export class BridgeTileSnapWidget {
           this.gentleHintShown && !this.snapped
             ? `
           <div class="tutor-widget-nudge">
-            🐑 <em>Hai să mai ascultăm o dată!</em> ${this.config.explanationRo}
+            🐑 <em>Hai să mai ascultăm o dată!</em> ${escapeHtml(this.config.explanationRo)}
           </div>
         `
             : ''
@@ -114,7 +115,7 @@ export class BridgeTileSnapWidget {
           this.snapped
             ? `
           <div class="tutor-widget-insight">
-            <p class="insight-ro">🌟 <strong>Podul e gata:</strong> „${this.config.fullSentenceRo}” — ${this.config.explanationRo}</p>
+            <p class="insight-ro">🌟 <strong>Podul e gata:</strong> „${escapeHtml(this.config.fullSentenceRo)}” — ${escapeHtml(this.config.explanationRo)}</p>
           </div>
         `
             : ''
