@@ -11,6 +11,7 @@ import {
 import { TutorProgressManager } from '../storage/tutorProgress';
 import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
+import { folkIcon, flagGB, flagRO } from './folkIcons';
 
 export type GrammarTopic =
   | 'plan_agentic'
@@ -52,13 +53,13 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'substantiv',
     title: 'Substantivul',
     characterName: 'Moș Substantiv (Ciobănașul Botezător)',
-    icon: '🔵 🧺',
+    icon: folkIcon('noun', 32),
     badgeColor: 'var(--gen-masculin)',
     tagline: 'Dă nume tuturor ființelor, lucrurilor și locurilor din sat!',
     englishSpagTerm: 'Noun',
     secretQuestion: '„Cine este? Ce este?”',
     story:
-      'Când satul Mioriței a fost întemeiat, Moș Substantiv a primit o desagă plină cu etichete. El a mers peste tot și a numit fiecare lucru: lup, izvor, casă, munte și Tudor! Fără el, nu am ști cum să chemăm nimic pe nume.',
+      'Când satul Mioriței a fost întemeiat, Moș Substantiv a primit o desagă plină cu etichete. El a mers peste tot și a numit fiecare lucru: lup, izvor, casă, munte și Miorița! Fără el, nu am ști cum să chemăm nimic pe nume.',
     rules: [
       {
         title: '1. Comun vs. Propriu',
@@ -99,7 +100,7 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'adjectiv',
     title: 'Adjectivul',
     characterName: 'Zugravul Adjectiv (Pictorul Cameleon)',
-    icon: '🟢 🎨',
+    icon: folkIcon('adj', 32),
     badgeColor: 'var(--gen-neutru)',
     tagline: 'Colorează și descrie substantivul prin dansul acordului!',
     englishSpagTerm: 'Adjective',
@@ -141,7 +142,7 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'verb',
     title: 'Verbul',
     characterName: 'Morarul Verb (Motorul Propoziției)',
-    icon: '🔴 ⚙️',
+    icon: folkIcon('verb', 32),
     badgeColor: 'var(--gen-feminin)',
     tagline: 'Fără el, satul stă pe loc! Arată acțiunea, starea și timpul.',
     englishSpagTerm: 'Verb',
@@ -183,7 +184,7 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'pronume',
     title: 'Pronumele',
     characterName: 'Cascadorul Pronume (Dublura Secretă)',
-    icon: '🟡 🦸',
+    icon: folkIcon('pronoun', 32),
     badgeColor: 'var(--gold-bell)',
     tagline: 'Ține locul substantivului ca să nu fim plictisitori!',
     englishSpagTerm: 'Pronoun',
@@ -225,7 +226,7 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'numeral',
     title: 'Numeralul',
     characterName: 'Negustorul Numeral (Cântarul din Târg)',
-    icon: '🟣 ⚖️',
+    icon: folkIcon('numeral', 32),
     badgeColor: '#7A4988',
     tagline: 'Numără cantitatea și arată ordinea la sosire!',
     englishSpagTerm: 'Numeral / Number',
@@ -272,7 +273,7 @@ export const GRAMMAR_PILLARS: GrammarPillar[] = [
     id: 'propozitie',
     title: 'Propoziția',
     characterName: 'Paznicii Porții (Subiectul & Predicatul)',
-    icon: '🧭 🏛️',
+    icon: folkIcon('sentence', 32),
     badgeColor: 'var(--walnut)',
     tagline: 'Cine face acțiunea? (Subiect) + Ce face? (Predicat)',
     englishSpagTerm: 'Subject & Predicate',
@@ -441,7 +442,7 @@ export class CasaGramaticiiModal {
           <!-- Top Header -->
           <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">🎨 Cartea gramaticii</h2>
+              <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0; display: inline-flex; align-items: center; gap: 8px;">${folkIcon('book', 22)} Cartea gramaticii</h2>
               <p style="font-size: 13px; color: #7C6A58; margin: 2px 0 0 0;">Culorile cuvintelor, detectorul vizual și planul de 1 an</p>
             </div>
             ${closeBtnHtml}
@@ -450,26 +451,26 @@ export class CasaGramaticiiModal {
           <!-- 3 Streamlined Top Mode Tabs -->
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="grammar-tab-btn ${this.currentTopic !== 'detector' && this.currentTopic !== 'plan_agentic' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--walnut); font-weight: 800;">
-              🎨 Părți de vorbire
+              ${folkIcon('palette', 16)} Părți de vorbire
             </button>
             <button class="grammar-tab-btn ${this.currentTopic === 'detector' ? 'active' : ''}" data-topic="detector" style="border-color: var(--gold-bell); font-weight: 800;">
-              🔬 Detectorul de cuvinte
+              ${folkIcon('detector', 16)} Detectorul de cuvinte
             </button>
             <button class="grammar-tab-btn ${this.currentTopic === 'plan_agentic' ? 'active' : ''}" data-topic="plan_agentic" style="border-color: var(--linen-dark); font-weight: 700;">
-              🗓️ Planul de 1 an (10 min/zi)
+              ${folkIcon('calendar', 16)} Planul de 1 an (10 min/zi)
             </button>
           </div>
 
           ${
             this.currentTopic !== 'detector' && this.currentTopic !== 'plan_agentic'
               ? `
-          <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; flex-wrap: wrap;">
-            <button class="grammar-tab-btn ${this.currentTopic === 'substantiv' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--gen-masculin);">🔵 Substantivul</button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'adjectiv' ? 'active' : ''}" data-topic="adjectiv" style="border-color: var(--gen-neutru);">🟢 Adjectivul</button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'verb' ? 'active' : ''}" data-topic="verb" style="border-color: var(--gen-feminin);">🔴 Verbul</button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'pronume' ? 'active' : ''}" data-topic="pronume" style="border-color: var(--gold-bell);">🟡 Pronumele</button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'numeral' ? 'active' : ''}" data-topic="numeral" style="border-color: #7A4988;">🟣 Numeralul</button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'propozitie' ? 'active' : ''}" data-topic="propozitie" style="border-color: var(--walnut);">🧭 Propoziția</button>
+          <div class="grammar-pos-grid">
+            <button class="grammar-tab-btn ${this.currentTopic === 'substantiv' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--gen-masculin);">${folkIcon('noun', 15)} Substantivul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'adjectiv' ? 'active' : ''}" data-topic="adjectiv" style="border-color: var(--gen-neutru);">${folkIcon('adj', 15)} Adjectivul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'verb' ? 'active' : ''}" data-topic="verb" style="border-color: var(--gen-feminin);">${folkIcon('verb', 15)} Verbul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'pronume' ? 'active' : ''}" data-topic="pronume" style="border-color: var(--gold-bell);">${folkIcon('pronoun', 15)} Pronumele</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'numeral' ? 'active' : ''}" data-topic="numeral" style="border-color: #7A4988;">${folkIcon('numeral', 15)} Numeralul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'propozitie' ? 'active' : ''}" data-topic="propozitie" style="border-color: var(--walnut);">${folkIcon('sentence', 15)} Propoziția</button>
           </div>
           `
               : ''
@@ -507,7 +508,7 @@ export class CasaGramaticiiModal {
         
         <!-- Meșter Character Sheet Banner -->
         <div style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 14px; padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px;">
-          <div style="font-size: 38px; line-height: 1; flex-shrink: 0; background: #FFF; padding: 10px; border-radius: 12px; border: 1.5px solid var(--linen-dark);">
+          <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #FFF; border-radius: 14px; border: 1.5px solid var(--linen-dark); box-shadow: 0 2px 8px rgba(62, 42, 30, 0.06);">
             ${pillar.icon}
           </div>
           <div>
@@ -515,8 +516,8 @@ export class CasaGramaticiiModal {
               <h3 style="font-family: var(--font-serif); font-size: 20px; color: var(--walnut); margin: 0;">
                 ${pillar.characterName}
               </h3>
-              <span style="background: #FFF; border: 1.5px solid ${pillar.badgeColor}; color: ${pillar.badgeColor}; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase;">
-                🇬🇧 SPaG: ${pillar.englishSpagTerm}
+              <span style="background: #FFF; border: 1.5px solid ${pillar.badgeColor}; color: ${pillar.badgeColor}; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px;">
+                ${flagGB(15)} SPaG: ${pillar.englishSpagTerm}
               </span>
             </div>
             <p style="font-size: 13px; color: #5C402B; margin: 4px 0 6px 0; font-weight: 600;">
@@ -530,7 +531,7 @@ export class CasaGramaticiiModal {
 
         <!-- Secret Question Pill -->
         <div style="background: #FFF; border-left: 4px solid ${pillar.badgeColor}; padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 14px; display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 18px;">🕵️‍♂️</span>
+          ${folkIcon('detector', 18)}
           <span><strong>Întrebarea de detectiv:</strong> <span style="color:${pillar.badgeColor}; font-weight: bold;">${pillar.secretQuestion}</span></span>
         </div>
 
@@ -553,7 +554,7 @@ export class CasaGramaticiiModal {
 
         <!-- Contrast with English Box -->
         <div style="background: #FFFDF7; border: 1.5px solid var(--gold-bell); border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.45; color: var(--walnut);">
-          <strong>🇬🇧 ➔ 🇷🇴 Puntea Bilingvă:</strong> ${pillar.contrastWithEnglish.explanation}
+          <strong style="display: inline-flex; align-items: center; gap: 5px; vertical-align: middle;">${flagGB(15)} ➔ ${flagRO(15)} Puntea Bilingvă:</strong> ${pillar.contrastWithEnglish.explanation}
         </div>
 
         <!-- Interactive Mini-Quiz -->
@@ -731,11 +732,11 @@ export class CasaGramaticiiModal {
           <!-- English Trap vs Romanian Target Contrast Bar -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
             <div style="background: #FFF5F5; border: 1.5px solid #E29B9B; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px;">
-              <div style="font-weight: 800; color: #8B2626; font-size: 11px; text-transform: uppercase;">🇬🇧 Capcana din Engleză (De evitat):</div>
+              <div style="font-weight: 800; color: #8B2626; font-size: 11px; text-transform: uppercase;">${flagGB(14)} Capcana din Engleză (De evitat):</div>
               <div style="font-weight: 700; color: #5C2323; margin-top: 2px;">${activeLesson.englishTrapRo}</div>
             </div>
             <div style="background: #F1FAF4; border: 1.5px solid #76B589; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px;">
-              <div style="font-weight: 800; color: #1E6F3D; font-size: 11px; text-transform: uppercase;">🇷🇴 Ținta Românească de Aur:</div>
+              <div style="font-weight: 800; color: #1E6F3D; font-size: 11px; text-transform: uppercase;">${flagRO(14)} Ținta Românească de Aur:</div>
               <div style="font-weight: 700; color: #164A2A; margin-top: 2px;">${activeLesson.romanianTargetRo}</div>
             </div>
           </div>

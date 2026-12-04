@@ -491,8 +491,8 @@ body {
 .station-banner img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center center;
+  object-fit: cover;
+  object-position: center 48%;
   display: block;
   transition: transform 0.4s ease;
 }
@@ -2087,4 +2087,64 @@ button,
 /* Universal tablet touch-target floor for all standalone action buttons */
 button:not(.inline-audio-halo):not(.color-coded-word-btn) {
   min-height: 48px;
+}
+
+/* === Folk Icons, Header Trim & Single-Row Grammar Pills === */
+.header-folk-band {
+  width: 100%;
+  background: var(--linen-pure);
+  border-bottom: 1px solid var(--linen-dark);
+  padding: 2px 0;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.header-folk-band .folk-border-container {
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.header-folk-band svg {
+  display: block;
+  width: 100%;
+  height: 24px;
+  opacity: 0.82;
+}
+
+.folk-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+.pin-medallion .folk-icon,
+.pin-medallion svg {
+  vertical-align: middle;
+}
+
+.grammar-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.grammar-pos-grid .grammar-tab-btn {
+  justify-content: center;
+  padding: 8px 6px;
+  font-size: 13px;
+  gap: 5px;
+  min-width: 0;
+}
+
+@media (max-width: 780px) {
+  .grammar-pos-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .grammar-pos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

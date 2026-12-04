@@ -20,6 +20,7 @@ import { CaietulLuiTataModal } from './components/caietulLuiTata';
 import { CasaGramaticiiModal } from './components/casaGramaticii';
 import { RomaniaMap } from './components/romaniaMap';
 import { SidebarNav } from './components/sidebarNav';
+import { folkIcon } from './components/folkIcons';
 import { sound } from './audio/synth';
 import { SyncEngine } from './storage/syncEngine';
 import { MioritaDB } from './storage/db';
@@ -85,7 +86,7 @@ function renderGameApp() {
           ☰
         </button>
         <div class="mascot-avatar" id="mascotAvatar" style="display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; cursor:pointer;" title="Miorița">
-          <img src="/art/mascot.jpg" alt="Miorița" style="width:100%; height:100%; object-fit:cover; object-position: 25% 15%; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <img src="/art/mascot.jpg" alt="Miorița" style="width:100%; height:100%; object-fit:cover; object-position: center 22%; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <span style="display:none; font-size:30px;">🐑</span>
         </div>
         <div class="brand-text">
@@ -98,7 +99,7 @@ function renderGameApp() {
         <div id="syncBadgeRoot"></div>
 
         <div class="score-badge">
-          <span class="bell-icon">🔔</span>
+          <span class="bell-icon">${folkIcon('stitch', 18)}</span>
           <span>Cusături: <span id="scoreDisplay">${globalScore}</span></span>
         </div>
 
@@ -110,7 +111,7 @@ function renderGameApp() {
       </div>
   </header>
 
-  ${renderStitchBand(24)}
+  <div class="header-folk-band">${renderStitchBand(24)}</div>
 
   <!-- Minimalist Layout: Left Sidebar + Calm Main Stage -->
   <div class="miorita-app-layout">

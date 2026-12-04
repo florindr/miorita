@@ -2,6 +2,7 @@
 // Groups primary modes cleanly and tucks the 9 individual practice stations into a collapsible drawer.
 
 import { sound } from '../audio/synth';
+import { folkIcon } from './folkIcons';
 import { type ActiveStation } from './villageMap';
 
 export interface SidebarItem {
@@ -15,25 +16,25 @@ export interface SidebarItem {
 
 export const SIDEBAR_ITEMS: SidebarItem[] = [
   // Primary Calm Rooms (Top core views)
-  { id: 'tutore_agentic', label: 'Lecția de azi', icon: '🐑', color: 'var(--gold-bell)', group: 'main' },
-  { id: 'map', label: 'Harta satului', icon: '🗺️', group: 'main' },
-  { id: 'scoala', label: 'Cartea gramaticii', icon: '🎨', color: 'var(--walnut)', group: 'main' },
-  { id: 'stana', label: 'Covorul meu', icon: '🧵', group: 'main' },
+  { id: 'tutore_agentic', label: 'Lecția de azi', icon: folkIcon('lamb', 20), color: 'var(--gold-bell)', group: 'main' },
+  { id: 'map', label: 'Harta satului', icon: folkIcon('map', 20), group: 'main' },
+  { id: 'scoala', label: 'Cartea gramaticii', icon: folkIcon('book', 20), color: 'var(--walnut)', group: 'main' },
+  { id: 'stana', label: 'Covorul meu', icon: folkIcon('loom', 20), group: 'main' },
 
   // Collapsible Village Mini-Games (9 stations + Quick 3m Review)
-  { id: 'quest', label: 'Antrenament Rapid (3m)', icon: '⚡', color: 'var(--gold-bell)', group: 'ateliere' },
-  { id: 'gen', label: 'Grădina cu Genuri', icon: '🧺', color: 'var(--gen-feminin)', group: 'ateliere' },
-  { id: 'cas', label: 'Podul „A cui? Cui?”', icon: '🪵', group: 'ateliere' },
-  { id: 'art', label: 'Moara cu Articole', icon: '🌾', color: 'var(--gold-bell)', group: 'ateliere' },
-  { id: 'clq', label: 'Spune pe românește', icon: '🦅', color: 'var(--gen-masculin)', group: 'ateliere' },
-  { id: 'sub', label: 'Poteca lui „să”', icon: '🪨', color: 'var(--gen-neutru)', group: 'ateliere' },
-  { id: 'pos', label: 'Fântâna „al, a, ai, ale”', icon: '🪣', color: 'var(--clay-terracotta)', group: 'ateliere' },
-  { id: 'num', label: 'Târgul de Numere', icon: '⚖️', color: 'var(--walnut-light)', group: 'ateliere' },
-  { id: 'cli', label: 'Ecoul din Munte', icon: '⛰️', color: 'var(--gen-masculin)', group: 'ateliere' },
-  { id: 'agr', label: 'Atelierul de Culori', icon: '🎨', color: 'var(--gen-feminin)', group: 'ateliere' },
+  { id: 'quest', label: 'Antrenament Rapid (3m)', icon: folkIcon('spark', 18), color: 'var(--gold-bell)', group: 'ateliere' },
+  { id: 'gen', label: 'Grădina cu Genuri', icon: folkIcon('basket', 18), color: 'var(--gen-feminin)', group: 'ateliere' },
+  { id: 'cas', label: 'Podul „A cui? Cui?”', icon: folkIcon('bridge', 18), group: 'ateliere' },
+  { id: 'art', label: 'Moara cu Articole', icon: folkIcon('mill', 18), color: 'var(--gold-bell)', group: 'ateliere' },
+  { id: 'clq', label: 'Spune pe românește', icon: folkIcon('eagle', 18), color: 'var(--gen-masculin)', group: 'ateliere' },
+  { id: 'sub', label: 'Poteca lui „să”', icon: folkIcon('stones', 18), color: 'var(--gen-neutru)', group: 'ateliere' },
+  { id: 'pos', label: 'Fântâna „al, a, ai, ale”', icon: folkIcon('well', 18), color: 'var(--clay-terracotta)', group: 'ateliere' },
+  { id: 'num', label: 'Târgul de Numere', icon: folkIcon('scales', 18), color: 'var(--walnut-light)', group: 'ateliere' },
+  { id: 'cli', label: 'Ecoul din Munte', icon: folkIcon('mountain', 18), color: 'var(--gen-masculin)', group: 'ateliere' },
+  { id: 'agr', label: 'Atelierul de Culori', icon: folkIcon('palette', 18), color: 'var(--gen-feminin)', group: 'ateliere' },
 
   // Zona Părinților
-  { id: 'caiet', label: 'Părinți & Caiet', icon: '🔒', group: 'parent' },
+  { id: 'caiet', label: 'Părinți & Caiet', icon: folkIcon('lock', 18), group: 'parent' },
 ];
 
 export class SidebarNav {
@@ -102,9 +103,9 @@ export class SidebarNav {
       >
         <!-- Top Lockup & Collapse Button -->
         <div class="sidebar-header">
-          <div class="sidebar-brand-mini ${this.isCollapsed ? 'hidden' : ''}">
-            <span style="font-size: 20px;">🐑</span>
-            <span style="font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--walnut);">Meniu Principal</span>
+          <div class="sidebar-brand-mini ${this.isCollapsed ? 'hidden' : ''}" style="min-width: 0; overflow: hidden;">
+            ${folkIcon('lamb', 22)}
+            <span style="font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--walnut); white-space: nowrap;">Meniu</span>
           </div>
           <button 
             id="btnToggleCollapse" 
@@ -134,7 +135,7 @@ export class SidebarNav {
               class="sidebar-accordion-toggle ${this.isCollapsed ? 'hidden' : ''}"
               style="width: 100%; display: ${this.isCollapsed ? 'none' : 'flex'}; align-items: center; justify-content: space-between; background: transparent; border: none; min-height: 48px; padding: 10px 12px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #7A6858; cursor: pointer; border-radius: 6px;"
             >
-              <span>🎯 Jocuri pe subiecte (10)</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${folkIcon('games', 16)} Jocuri (10)</span>
               <span>${showAteliere ? '▴' : '▾'}</span>
             </button>
             <div
@@ -158,19 +159,19 @@ export class SidebarNav {
       <!-- Mobile Bottom Navigation Bar (Thumb reachable) -->
       <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
         <button class="mobile-nav-item ${this.activeStation === 'tutore_agentic' ? 'active' : ''}" data-station="tutore_agentic">
-          <span style="font-size: 20px;">🐑</span>
+          ${folkIcon('lamb', 22)}
           <span>Lecția</span>
         </button>
         <button class="mobile-nav-item ${this.activeStation === 'map' ? 'active' : ''}" data-station="map">
-          <span style="font-size: 20px;">🗺️</span>
+          ${folkIcon('map', 22)}
           <span>Hartă</span>
         </button>
         <button class="mobile-nav-item ${this.activeStation === 'quest' ? 'active' : ''}" data-station="quest">
-          <span style="font-size: 20px;">⚡</span>
+          ${folkIcon('spark', 22)}
           <span>3 Min</span>
         </button>
         <button class="mobile-nav-item ${this.activeStation === 'stana' ? 'active' : ''}" data-station="stana">
-          <span style="font-size: 20px;">🧵</span>
+          ${folkIcon('loom', 22)}
           <span>Covorul</span>
         </button>
         <button id="btnMobileMenuToggle" class="mobile-nav-item">

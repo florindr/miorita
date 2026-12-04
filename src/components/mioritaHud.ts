@@ -5,6 +5,7 @@
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
+import { flagGB } from './folkIcons';
 
 function sanitizeInlineHtml(raw: string): string {
   return escapeHtml(raw)
@@ -74,7 +75,7 @@ export class MioritaHud {
     this.pillBtn.setAttribute('title', 'Deschide-o pe Miorița 🐑');
     this.pillBtn.innerHTML = `
       <span class="pill-avatar">
-        <img src="/art/mascot.jpg" alt="Miorița" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+        <img src="/art/mascot.jpg" alt="Miorița" style="object-position: center 22%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
         <span style="display:none;">🐑</span>
       </span>
       <span class="pill-label">Miorița</span>
@@ -123,7 +124,7 @@ export class MioritaHud {
     this.mascotWrapper.className = 'mascot-portrait';
     this.mascotWrapper.setAttribute('title', 'Apasă pe Miorița!');
     this.mascotWrapper.innerHTML = `
-      <img src="/art/mascot.jpg" alt="Miorița" class="mascot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <img src="/art/mascot.jpg" alt="Miorița" class="mascot-img" style="object-position: center 22%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
       <span class="mascot-fallback" style="display:none;">🐑</span>
       <span class="mascot-bell-tag">🔔</span>
     `;
@@ -168,7 +169,7 @@ export class MioritaHud {
     this.bridgeBox.className = 'hud-bridge-box';
     this.bridgeBox.style.display = this.currentBridge ? 'flex' : 'none';
     this.bridgeBox.innerHTML = `
-      <span class="bridge-flag">🇬🇧</span>
+      <span class="bridge-flag">${flagGB(18)}</span>
       <div class="bridge-content">
         <strong>De ce se întâmplă asta în engleză? </strong>
         <span class="bridge-text">${escapeHtml(this.currentBridge)}</span>

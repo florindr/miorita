@@ -25,7 +25,7 @@ export class WelcomeSplash {
           <!-- Hero Header with Mioritic Theme -->
           <div style="text-align: center; margin-bottom: 24px;">
             <div style="width: 110px; height: 110px; margin: 0 auto 14px; border-radius: 50%; border: 3.5px solid var(--gold-bell); overflow: hidden; box-shadow: 0 8px 24px rgba(212, 160, 23, 0.28); background: #FFF; position: relative;">
-              <img src="/art/mascot.jpg" alt="Miorița" style="width: 100%; height: 100%; object-fit: cover; object-position: 25% 15%; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <img src="/art/mascot.jpg" alt="Miorița" style="width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
               <span style="display: none; font-size: 56px; line-height: 100px;">🐑</span>
             </div>
 

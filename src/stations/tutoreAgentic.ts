@@ -5,6 +5,7 @@
 // 3. Repeat & slowly mix in previously learned nuggets (generated on the fly by Gemini AI and stored locally).
 
 import { MioritaHud } from '../components/mioritaHud';
+import { folkIcon, replaceFlagEmojisWithSvg } from '../components/folkIcons';
 import { sound } from '../audio/synth';
 import { VoiceRecognizer } from '../audio/voiceRecognizer';
 import {
@@ -536,7 +537,7 @@ export class TutoreAgenticStation {
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 12px; font-weight: 800; color: #7C6A58; text-transform: uppercase; letter-spacing: 0.04em;">
-                Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo)}
+                Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo.replace(/^Lecția\s+\d+:\s*/i, ''))}
               </span>
               <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această lecție">
                 ${repDots}
@@ -549,7 +550,7 @@ export class TutoreAgenticStation {
               title="Apasă pentru a asculta propoziția în română!"
               style="background: #FFFDF4; border: 1.5px solid #D4A017; box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.22), 0 0 10px rgba(212, 160, 23, 0.28); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--walnut); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
             >
-              <span>🔊</span>
+              ${folkIcon('speaker', 15)}
               <span>Ascultă propoziția</span>
             </button>
           </div>
@@ -568,7 +569,7 @@ export class TutoreAgenticStation {
                 ${this.renderTheoryWithAudioHalos(lesson.mioritaTheoryRo)}
               </p>
               <div style="font-size: 13px; font-weight: 700; color: #5C4E43; background: var(--linen-card); padding: 8px 14px; border-radius: 10px; align-self: flex-start;">
-                ${this.cleanDisplay(lesson.secretFormulaRo)}
+                ${replaceFlagEmojisWithSvg(this.cleanDisplay(lesson.secretFormulaRo))}
               </div>
             </div>
 
@@ -718,16 +719,16 @@ export class TutoreAgenticStation {
           <button
             type="button"
             id="btnToggleWidget"
-            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px; display: inline-flex; align-items: center; gap: 7px;"
           >
-            🧩 ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc'}
+            ${folkIcon('puzzle', 16)} ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc'}
           </button>
           <button
             type="button"
             id="btnToggleAskDrawer"
-            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px; display: inline-flex; align-items: center; gap: 7px;"
           >
-            💬 Întreab-o pe Miorița
+            ${folkIcon('chat', 16)} Întreab-o pe Miorița
           </button>
           ${
             FamilyAuth.isParentUnlocked()

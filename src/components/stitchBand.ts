@@ -5,7 +5,7 @@ export function renderStitchBand(height = 28): string {
   // Repeating diamond & 8-pointed star cross-stitch motif (ie traditional pattern)
   return `
     <div class="folk-border-container">
-      <svg viewBox="0 0 400 24" width="100%" height="${height}" preserveAspectRatio="repeat" style="display:block;">
+      <svg width="100%" height="${height}" style="display:block;" aria-hidden="true">
         <defs>
           <pattern id="romanianCrossStitch" width="80" height="24" patternUnits="userSpaceOnUse">
             <!-- Central Star / Diamond in Ie Red (#B23A2E) -->
@@ -25,7 +25,7 @@ export function renderStitchBand(height = 28): string {
             <line x1="0" y1="22" x2="80" y2="22" stroke="#2B2622" stroke-width="1.2" stroke-dasharray="3,3" />
           </pattern>
         </defs>
-        <rect width="100%" height="24" fill="url(#romanianCrossStitch)" />
+        <rect width="100%" height="100%" fill="url(#romanianCrossStitch)" />
       </svg>
     </div>
   `;
