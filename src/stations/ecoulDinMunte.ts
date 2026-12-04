@@ -6,6 +6,8 @@
 import { sound } from '../audio/synth';
 import { shuffleArray } from '../utils/shuffle';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 import { escapeHtml } from '../utils/html';
 
 export interface CliticItem {
@@ -187,6 +189,8 @@ export class EcoulDinMunteStation {
           btn.style.background = '#E8F5E9';
 
           this.score += 10;
+          recordSrsAttempt(item.id, 'CLI', true);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLI', correct: true }, FamilyAuth.getActiveProfile().id);
           this.onStateChange({
             prompt: `Bravo! ⛰️ Ecoul a sunat perfect: «${item.authenticRom}»!`,
             score: this.score
@@ -198,8 +202,10 @@ export class EcoulDinMunteStation {
           }, 1200);
         } else {
           sound.playGentleNudge();
-          btn.style.borderColor = 'var(--gen-feminin)';
-          btn.style.background = '#FFEBEE';
+          btn.style.borderColor = 'var(--gold-bell)';
+          btn.style.background = '#FFF6E0';
+          recordSrsAttempt(item.id, 'CLI', false);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLI', correct: false }, FamilyAuth.getActiveProfile().id);
 
           this.onStateChange({
             prompt: `Aproape! ⛰️ ${item.hint}`,

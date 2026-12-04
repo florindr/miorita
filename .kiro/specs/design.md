@@ -253,9 +253,16 @@ export interface TudorTutorProgress {
 }
 ```
 
-### 5.3 Storage & Sync Integration (`src/storage/db.ts` & `src/storage/syncTypes.ts`)
-- `MioritaDomain` is extended to include `'tutor_progress'`.
-- `content/tutor/tudor-progress.json` serves as the repo-persisted source of truth for Antigravity IDE sessions and initial PWA hydration, while `localStorage.getItem('miorita_tutor_progress')` and IndexedDB store `tutor_progress` sync deltas across devices via `/api/sync/push` and `/api/sync/pull`.
+### 5.3 Storage, Multi-Child Isolation & Delta Sync (`src/storage/db.ts`, `src/storage/profileScope.ts`, `src/storage/syncEngine.ts`)
+- Every child profile is isolated via `profileScope.ts` (`<key>:<profileId>`) across SRS cards (`srs`), practice attempts (`attempts`), parent notebook (`caiet`), woven rug stitches (`rug`), settings (`settings`), tutor presence (`tutor_progress`), and grammar proficiency (`grammar_proficiency`).
+- All 9 grammar practice stations, Daily Quest (`antrenamentulZilei.ts`), and the Agentic Tutor (`tutoreAgentic.ts`) feed `recordSrsAttempt()` and `MioritaDB.recordAttempt()`, while earned stitches persist via `MioritaDB.saveRug()` and sync asynchronously through `SyncEngine.syncNow()`.
+- Cross-device cloud sync uses optimistic concurrency on Cloudflare D1 (`profile_sync_deltas` keyed by `family_id, profile_id, app, domain`). Stale client versions receive HTTP `409 Conflict` with authoritative server state merged locally via `MioritaDB.applyRemoteDelta()`.
+
+### 5.4 Authentication, Security & Durable Edge Controls (`functions/api/*`, `migrations/*`)
+- **Parent Sign-In:** Google Identity Services (`src/auth/googleGis.ts`) supplies RS256 ID tokens verified server-side against Google JWKS (`verifyGoogleIdToken` in `functions/api/_db.ts`) strictly by `google_sub`, issuing hashed Bearer device tokens stored in `device_sessions`.
+- **Parent PIN:** Stored exclusively as salted PBKDF2-SHA256 (`pbkdf2$<salt>$<hash>`) in `families.parent_pin_hash` (never plaintext on client or server). Newly created Google families start with an unguessable `unset$<token>` sentinel (`hasPin: false`) until the parent initializes a custom PIN via `/api/auth/verify-pin`.
+- **Durable Rate Limiting & CORS:** Cloudflare D1 `rate_limits` (`migrations/0002_rate_limits.sql`) enforces persistent sliding/fixed-window throttling on PIN verification and `/api/tutor/chat` across Workers isolates. All `/api/*` endpoints enforce explicit origin allowlisting (`ALLOWED_ORIGINS`) and per-family ownership checks (`401`/`403`).
+- **Offline PWA & Lifecycle Safety:** Vite emits `dist/precache-manifest.json` on build; `public/sw.js` (`miorita-cache-v5`) precaches core static assets, `192x192`/`512x512` PNG icons, and hashed `/assets/*` bundles while bypassing `/api/*`. Every station and header badge implements a `destroy()` hook called on navigation or re-init to prevent leaked timers or listeners.
 
 ---
 
@@ -267,9 +274,11 @@ All tutor visuals (both PWA and `<agent-embed>` inline widgets) adhere to the **
   - Feminin / Verb: *Ie* Embroidery Red (`#B23A2E`)
   - Neutru / Adjectiv: Sage Green (`#6E8B5E`)
   - Pronume / Rewards / Golden Stitches: Horezu Ochre (`#C8902E`)
-- **Non-Punitive Feedback Tokens:**
-  - Success / Stitch Added: `--sage` (`#6E8B5E`) + `--horezu-ochre` (`#C8902E`)
-  - Gentle Retry / Hint: warm amber/ochre border, never red crosses or shake-buzzers.
+- **Non-Punitive Feedback & Tablet Ergonomics:**
+  - Success / Stitch Added: `--sage` (`#6E8B5E`) + `--horezu-ochre` (`#C8902E`).
+  - Gentle Retry / Hint: warm amber/linen (`#FFF6E0` / `var(--gold-bell)`), never red error flashes or buzzers.
+  - Tablet Layout (Galaxy Tab A9+): `>= 48px` minimum touch targets across navigation, modals, and answer choices; compact `<= 160px` station banners so questions sit above the fold; Parent Mode gates the 96-lesson annual matrix behind a calm single-card launcher for kids.
+  - Multi-Child Personalization: Active child name is escaped via `escapeHtml()` before DOM insertion and forwarded dynamically (`childName`) to the live Gemini tutor prompt.
 - **Inline `<agent-embed>` Widget Constraints (`FR-VIS-004`):**
   - Must fit comfortably within a **500px vertical budget** (compact card layout, no `100vh` or `min-h-screen`).
   - Uses `<body class="bg-transparent text-[var(--foreground)] antialiased p-3">` and `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">` so it blends natively into Antigravity Chat in both light and dark modes.
@@ -277,10 +286,7 @@ All tutor visuals (both PWA and `<agent-embed>` inline widgets) adhere to the **
 ---
 
 ## 7. Testing & Verification Strategy
-- **Vitest Unit Tests (`tests/`):**
-  - Existing suites: `srs.test.ts`, `adaptiveArticleBank.test.ts`, `adaptiveCaseBank.test.ts`, `adaptiveDictionary.test.ts`, `adaptiveBanksExtended.test.ts`, `casaGramaticii.test.ts`, `familyAuth.test.ts`, `motifs.test.ts`, `questSets.test.ts`, `romaniaMapAndSidebar.test.ts`.
-  - New v0.2 suites:
-    - `tests/tutorProgress.test.ts`: validates 1-year horizon checkpoint unlocking (~every 8 sessions), non-punitive weekly presence (*Focul de la Stână* ≥2x/week logic, Warm Re-Entry trigger at ≥4 days absence, bonus *Lână de Aur* on session 3+), and novelty rotation rules.
-    - `tests/srsYearHorizon.test.ts`: validates 7-box intervals (`1, 3, 7, 14, 30, 60, 120` days), gentle lapse step-back (`max(2, box - 2)`), and contextual re-skinning theme rotation.
-    - `tests/tutorWidgets.test.ts`: verifies rendering and interaction state transitions for the in-chat JS widgets (`WordMorphSlider`, `CalqueZapper`, `BridgeTileSnap`, `RoleReversalDetector`, `CheckpointTrailWidget`).
-- **Content & Spec Lint (`npm run content:lint`):** Ensures comma-below Romanian diacritics (`ș, ț`), valid taxonomy IDs, and schema compliance for `content/tutor/year-plan.json` and `content/tutor/tudor-progress.json`.
+- **Unit & Integration Suites (`tsx --test tests/*.test.ts`):**
+  - Content & pedagogy suites: `srs.test.ts`, `srsYearHorizon.test.ts`, `adaptiveArticleBank.test.ts`, `adaptiveCaseBank.test.ts`, `adaptiveDictionary.test.ts`, `adaptiveBanksExtended.test.ts`, `questSets.test.ts`, `casaGramaticii.test.ts`, `tutorProgress.test.ts`, `tutorWidgets.test.ts`, `motifs.test.ts`, `romaniaMapAndSidebar.test.ts`.
+  - Security, sync & ergonomics suites: `familyAuth.test.ts`, `wave1KidBugs.test.ts`, `wave2AndPolish.test.ts`, `wave3SecurityAndSync.test.ts` (PBKDF2, RS256 JWKS verification, D1 rate limits, 409 sync merges, per-child isolation, XSS escaping, station lifecycle cleanup, and tablet touch targets).
+- **Static Checks:** `tsc --noEmit`, `tsc --noEmit -p tsconfig.functions.json`, `vite build` (verifying `dist/precache-manifest.json`), and `npm run content:lint` (auditing all active `src/content/*.ts` banks, `content/items/curated.json`, and tutor JSON files for comma-below diacritics and selectable answers).

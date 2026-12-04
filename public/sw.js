@@ -6,6 +6,8 @@ const STATIC_ASSETS = [
   '/index.html',
   '/manifest.json',
   '/art/mascot.jpg',
+  '/art/icon-192.png',
+  '/art/icon-512.png',
   '/art/moodboard.jpg',
   '/art/village.jpg',
   '/art/romania_map.jpg',

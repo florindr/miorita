@@ -132,7 +132,7 @@ export class SidebarNav {
               type="button"
               id="btnToggleAteliereGroup"
               class="sidebar-accordion-toggle ${this.isCollapsed ? 'hidden' : ''}"
-              style="width: 100%; display: ${this.isCollapsed ? 'none' : 'flex'}; align-items: center; justify-content: space-between; background: transparent; border: none; padding: 6px 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #7A6858; cursor: pointer; border-radius: 6px;"
+              style="width: 100%; display: ${this.isCollapsed ? 'none' : 'flex'}; align-items: center; justify-content: space-between; background: transparent; border: none; min-height: 48px; padding: 10px 12px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #7A6858; cursor: pointer; border-radius: 6px;"
             >
               <span>🎯 Exerciții pe Teme (9)</span>
               <span>${showAteliere ? '▴' : '▾'}</span>

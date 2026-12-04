@@ -16,6 +16,8 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const CALQUE_ITEMS: CalqueItem[] = CALQUE_BANK.slice(0, 5);
@@ -295,6 +297,8 @@ export class VanatorulDeEnglezismeStation {
       this.score += 20;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'englezisme', true);
+      recordSrsAttempt(item.id, 'CLQ', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLQ', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
@@ -328,6 +332,8 @@ export class VanatorulDeEnglezismeStation {
       this.scheduleTimeout(() => btnElement.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'englezisme', false);
+      recordSrsAttempt(item.id, 'CLQ', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLQ', correct: false }, profileId);
       this.onStateChange({
         prompt: `Atenție! ${item.hint}`,
         score: this.score,

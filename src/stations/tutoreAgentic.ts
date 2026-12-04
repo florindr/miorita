@@ -431,6 +431,7 @@ export class TutoreAgenticStation {
           turnCount: this.agentTurnCount,
           messages: this.chatHistory,
           tudorInput: promptForAi,
+          childName: FamilyAuth.getActiveProfile().name || 'Copil',
           lessonNumber: this.activeLesson.lessonNumber,
           lessonTitleRo: `${this.activeLesson.titleRo} · ${activeSpec.titleRo}`,
           learningGoalRo: `${activeSpec.coreRuleRo} (${activeSpec.mixesWithRo})`,
@@ -651,8 +652,8 @@ export class TutoreAgenticStation {
                         btnBg = '#E6F6EC';
                         btnBorder = '#237A4B';
                       } else if (isWrongAttempted) {
-                        btnBg = '#FDE8E8';
-                        btnBorder = '#C0292B';
+                        btnBg = '#FFF6E0';
+                        btnBorder = 'var(--gold-bell)';
                       }
                       const isDisabled = this.testerSolved || isWrongAttempted;
                       return `

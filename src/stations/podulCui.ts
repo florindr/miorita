@@ -17,6 +17,8 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const CASE_ITEMS: CaseItem[] = CASE_BANK.slice(0, 5);
@@ -310,6 +312,8 @@ export class PodulCuiStation {
       const fullPhrase = item.correctAnswer;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'cui', true);
+      recordSrsAttempt(item.id, 'CAS', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CAS', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
@@ -344,6 +348,8 @@ export class PodulCuiStation {
       dropZone.classList.add('shake');
 
       AdaptiveEngine.recordAttempt(profileId, 'cui', false);
+      recordSrsAttempt(item.id, 'CAS', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CAS', correct: false }, profileId);
 
       this.scheduleTimeout(() => {
         dropZone.classList.remove('shake');

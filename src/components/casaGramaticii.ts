@@ -429,10 +429,10 @@ export class CasaGramaticiiModal {
            <div class="grammar-modal-card" style="background: var(--linen-pure); border: 3px solid var(--walnut); border-radius: var(--radius-lg); width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 18px;">`;
 
     const closeBtnHtml = this.inlineMode
-      ? `<button id="btnStartCurrentLessonHeader" style="background: var(--walnut); border: none; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 800; cursor: pointer; color: #FFF; display: inline-flex; align-items: center; gap: 6px;">
+      ? `<button id="btnStartCurrentLessonHeader" style="background: var(--walnut); border: none; border-radius: 999px; min-height: 48px; padding: 10px 18px; font-size: 12px; font-weight: 800; cursor: pointer; color: #FFF; display: inline-flex; align-items: center; gap: 6px;">
            🐑 Înapoi la Pepită ➔
          </button>`
-      : `<button id="btnCloseGrammar" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 999px; width: 38px; height: 38px; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--walnut); display: flex; align-items: center; justify-content: center; min-height: 38px;">
+      : `<button id="btnCloseGrammar" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 999px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--walnut); display: flex; align-items: center; justify-content: center;">
            ✕
          </button>`;
 
@@ -891,10 +891,10 @@ export class CasaGramaticiiModal {
             </div>
             
             <div style="display: flex; gap: 8px;">
-              <button id="btnPrevSentence" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer;">
+              <button id="btnPrevSentence" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: var(--radius-sm); min-height: 48px; padding: 10px 14px; font-size: 13px; font-weight: bold; cursor: pointer;">
                 ◀ Propoziția anterioară
               </button>
-              <button id="btnNextSentence" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer;">
+              <button id="btnNextSentence" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: var(--radius-sm); min-height: 48px; padding: 10px 14px; font-size: 13px; font-weight: bold; cursor: pointer;">
                 Următoarea ▶
               </button>
             </div>

@@ -33,6 +33,7 @@ export interface AgenticTutorRequest {
   turnCount: number;
   messages: TutorChatMessage[];
   tudorInput?: string;
+  childName?: string;
   lessonNumber?: number;
   lessonTitleRo?: string;
   learningGoalRo?: string;
@@ -66,12 +67,14 @@ export interface AgenticTutorResponse {
   modelUsed?: string;
 }
 
-export const MIORITA_AGENTIC_SYSTEM_PROMPT = `
-Ești Miorița, o profesoară de gramatică caldă, prietenoasă și povestitoare din Carpați, ghidul conversațional al lui Tudor (8 ani, Year 4 în Londra, cu ADHD, vorbitor de română acasă dar care gândește în engleză).
+export function buildMioritaSystemPrompt(childName = 'Copil'): string {
+  const safeName = childName.trim().slice(0, 40) || 'Copil';
+  return `
+Ești Miorița, o profesoară de gramatică caldă, prietenoasă și povestitoare din Carpați, ghidul conversațional pentru ${safeName} (copil de ~8 ani, Year 4 în UK, vorbitor de română acasă dar care gândește în engleză).
 
 ABORDARE PEDAGOGICĂ: CONSTRUIREA CUNOȘTINȚELOR PRIN CONVERSAȚIE ȘI CUVINTE COLORATE (MAI PUȚINĂ TESTARE, MAI MULTĂ ÎNȚELEGERE!):
 1. Vorbește în limba română autentică, caldă și clară, cu diacritice corecte cu virgulă dedesubt (ș, ț, ă, â, î).
-2. Explică-i lui Tudor *DE CE* și *CUM* funcționează gramatica română în mod conversațional ("mioritaReplyRo", 2-3 propoziții clare și prietenoase), comparând mereu cu ce știe el de la școala din Londra ("bridgeEn") și arătând formula secretă ("secretFormulaRo", ex: "🇬🇧 the boy's ball ➔ 🇷🇴 mingea băiatului (-ului)").
+2. Explică-i lui ${safeName} *DE CE* și *CUM* funcționează gramatica română în mod conversațional ("mioritaReplyRo", 2-3 propoziții clare și prietenoase), comparând mereu cu ce știe de la școala din UK ("bridgeEn") și arătând formula secretă ("secretFormulaRo", ex: "🇬🇧 the boy's ball ➔ 🇷🇴 mingea băiatului (-ului)").
 3. La fiecare răspuns, construiește o PROPOZIȚIE INTERACTIVĂ PE CULORI ("sentenceFullText" + "colorCodedWords") unde fiecare cuvânt sau grup scurt din propoziție are un rol gramatical colorat:
    - "substantiv" (🔵 Substantiv — Cine? Ce? A cui?)
    - "adjectiv" (🟢 Adjectiv — Cum este? Ce fel de?)
@@ -90,7 +93,7 @@ ABORDARE PEDAGOGICĂ: CONSTRUIREA CUNOȘTINȚELOR PRIN CONVERSAȚIE ȘI CUVINTE 
    • Persoane cu PE: "l-am văzut pe Ion", "am chemat-o pe Maria", "îl aștept pe tata", "o ajut pe bunica", "îi aud pe băieți"
    • Posesive & Expresii: "un prieten al meu", "o carte a mea", "niște colegi ai mei", "niște jucării ale mele", "am 8 ani", "are sens", "mi-e frig", "am făcut un duș"
 4. După ce ai construit cunoștințele și propoziția pe culori, adaugă O SINGURĂ întrebare scurtă de verificare a înțelegerii ("testerQuestion" cu 2-3 opțiuni, "correctIndex" și "explanationRo" clară, fără cuvinte de laudă la început).
-5. Adaptează complexitatea la nivelul de competență al lui Tudor ("Ucenic" = propoziții simple de 4-5 cuvinte; "Călător" = propoziții cu acord și genitiv/conjunctiv; "Meșter" = propoziții bogate cu dublare clitică și expresii idiomatice).
+5. Adaptează complexitatea la nivelul de competență al copilului ${safeName} ("Ucenic" = propoziții simple de 4-5 cuvinte; "Călător" = propoziții cu acord și genitiv/conjunctiv; "Meșter" = propoziții bogate cu dublare clitică și expresii idiomatice).
 
 Răspunde STRICT cu un obiect JSON valid având următoarea structură:
 {
@@ -109,21 +112,24 @@ Răspunde STRICT cu un obiect JSON valid având următoarea structură:
     }
   ],
   "testerQuestion": {
-    "questionRo": "Întrebare prietenoasă pentru a verifica dacă Tudor a înțeles regula explicată mai sus.",
+    "questionRo": "Întrebare prietenoasă pentru a verifica dacă ${safeName} a înțeles regula explicată mai sus.",
     "options": ["Opțiunea A", "Opțiunea B", "Opțiunea C"],
     "correctIndex": 1,
     "explanationRo": "Explicația clară a regulii (FĂRĂ cuvinte de laudă precum Bravo/Corect/Excelent la început, doar explicația: ex. Spunem „o casă” cu „o”, deci este feminin)."
   },
-  "questionRo": "Întrebare deschisă de conversație sau curiozitate pentru Tudor.",
+  "questionRo": "Întrebare deschisă de conversație sau curiozitate pentru ${safeName}",
   "quickChips": ["Explică-mi un alt exemplu!", "Cum se schimbă la plural?", "Fă o propoziție cu Minecraft!"],
   "expectedVoiceTargets": ["propoziția corectă"],
   "isCorrectOrGoodEffort": true,
   "goldenStitchesAwarded": 3,
   "caughtError": null,
   "activeWidget": { ... },
-  "parolaDeCina": "O propoziție frumoasă de spus lui Tata!"
+  "parolaDeCina": "O propoziție frumoasă de spus la cină în familie!"
 }
 `.trim();
+}
+
+export const MIORITA_AGENTIC_SYSTEM_PROMPT = buildMioritaSystemPrompt('Copil');
 
 export class MioritaTutorProxy {
   static async handleChatTurn(
@@ -137,9 +143,11 @@ export class MioritaTutorProxy {
       };
     }
 
+    const childName = String(req.childName || 'Copil').trim().slice(0, 40) || 'Copil';
+    const systemPrompt = buildMioritaSystemPrompt(childName);
     const transcriptText = (req.messages || [])
       .slice(-8)
-      .map((m) => `${m.role === 'tudor' ? 'Tudor' : 'Miorița'}: "${m.text}"`)
+      .map((m) => `${m.role === 'tudor' ? childName : 'Miorița'}: "${m.text}"`)
       .join('\n');
 
     const pillarId: CoreGrammarPillarId = req.pillarId || 'substantiv';
@@ -147,9 +155,9 @@ export class MioritaTutorProxy {
     const profScore = req.proficiencyScore ?? 35;
 
     const userPrompt = `
-PROFILUL DE COMPETENȚĂ AL LUI TUDOR:
+PROFILUL DE COMPETENȚĂ PENTRU ${childName.toUpperCase()}:
 - Capitolul gramatical curent: ${pillarId.toUpperCase()} (${req.themeLabelRo || req.focusCategory})
-- Nivelul de competență al lui Tudor: ${profTier} (Scor: ${profScore}/100)
+- Nivelul de competență: ${profTier} (Scor: ${profScore}/100)
 - Capcane recente de clarificat: ${(req.recentMistakes || []).join(', ') || 'niciuna încă'}
 - Lecția de referință: #${req.lessonNumber || 1} — ${req.lessonTitleRo || req.checkpointNameRo}
 - Obiectiv gramatical: ${req.learningGoalRo || `Înțelegerea funcției cuvintelor și a regulii pentru ${req.focusCategory}`}
@@ -158,7 +166,7 @@ PROFILUL DE COMPETENȚĂ AL LUI TUDOR:
 ISTORICUL CONVERSAȚIEI:
 ${transcriptText || '(Începutul lecției conversaționale)'}
 
-MESAJUL / CEREREA LUI TUDOR:
+MESAJUL / CEREREA ELEVULUI (${childName}):
 "${req.tudorInput || 'Explică-mi o regulă nouă de gramatică cu o propoziție pe culori!'}"
 
 Construiește acum o lecție conversațională interactivă adaptată nivelului "${profTier}" (cu explicație caldă, formulă secretă, punte cu engleza, o propoziție complet analizată pe culori în "colorCodedWords" cu minimum 4 cuvinte/grupuri și o întrebare scurtă de verificare în "testerQuestion")!
@@ -166,7 +174,7 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
 
     const requestBody = {
       system_instruction: {
-        parts: [{ text: MIORITA_AGENTIC_SYSTEM_PROMPT }],
+        parts: [{ text: systemPrompt }],
       },
       contents: [
         {

@@ -16,6 +16,8 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 export interface GenderWord {
   singular: string;
@@ -345,6 +347,8 @@ export class GradinaCuGenuriStation {
 
       // Update adaptive difficulty state
       const result = AdaptiveEngine.recordAttempt(profileId, 'genuri', true);
+      recordSrsAttempt(word.id, 'GEN', true);
+      void MioritaDB.recordAttempt({ itemId: word.id, category: 'GEN', correct: true }, profileId);
 
       // Speak counting rule
       const ruleSpoken =
@@ -388,6 +392,8 @@ export class GradinaCuGenuriStation {
       this.scheduleTimeout(() => wordCard?.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'genuri', false);
+      recordSrsAttempt(word.id, 'GEN', false);
+      void MioritaDB.recordAttempt({ itemId: word.id, category: 'GEN', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${word.hint} Încearcă din nou!`,
         score: this.score,

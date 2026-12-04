@@ -3,7 +3,6 @@ import {
   Env,
   corsPreflightResponse,
   generateToken,
-  hashSecret,
   hashToken,
   jsonResponse,
   verifyGoogleIdToken,
@@ -84,16 +83,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     let familyId: string = family?.id;
 
+    let hasPin = Boolean(family && family.parent_pin_hash && !String(family.parent_pin_hash).startsWith('unset$'));
     if (!family) {
       familyId = 'fam_' + crypto.randomUUID().slice(0, 12);
-      const defaultPinHash = await hashSecret('1234');
+      const unsetPinSentinel = 'unset$' + generateToken();
       await db
         .prepare(`
           INSERT INTO families (id, google_sub, parent_email, parent_name, parent_pin_hash, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)
         `)
-        .bind(familyId, googleSub, email, name, defaultPinHash, now, now)
+        .bind(familyId, googleSub, email, name, unsetPinSentinel, now, now)
         .run();
+      hasPin = false;
     }
 
     const profilesResult = await db
@@ -141,7 +142,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       {
         success: true,
         token: rawToken,
-        family: { id: familyId, email, name, hasPin: true },
+        family: { id: familyId, email, name, hasPin },
         profiles: profiles.map((p) => ({
           id: p.id,
           familyId: p.family_id,

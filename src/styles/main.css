@@ -2062,6 +2062,17 @@ button,
   min-height: 48px;
 }
 
+.caiet-tab-btn,
+.map-view-toggle,
+.avatar-opt-btn,
+.tester-option-btn,
+.season-filter-btn,
+.btn-launch-agentic-lesson,
+#btnProfileSwitch,
+#btnHeroQuest {
+  min-height: 48px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

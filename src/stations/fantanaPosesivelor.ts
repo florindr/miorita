@@ -5,6 +5,8 @@
 
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 import { escapeHtml } from '../utils/html';
 
 export interface PossessiveItem {
@@ -196,6 +198,8 @@ export class FantanaPosesivelorStation {
       slot.style.borderStyle = 'solid';
 
       this.score += 15;
+      recordSrsAttempt(item.id, 'POS', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'POS', correct: true }, FamilyAuth.getActiveProfile().id);
 
       this.onStateChange({
         prompt: `Excelent! Zicem: <strong>${item.fullSentence}</strong>! Găleata «${selectedBucket}» s-a potrivit la fântână!`,
@@ -211,6 +215,8 @@ export class FantanaPosesivelorStation {
     } else {
       // Socratic Nudge
       sound.playGentleNudge();
+      recordSrsAttempt(item.id, 'POS', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'POS', correct: false }, FamilyAuth.getActiveProfile().id);
       btn.classList.add('shake');
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 

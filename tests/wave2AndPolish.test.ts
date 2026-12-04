@@ -28,6 +28,7 @@ import { RoleReversalDetectorWidget } from '../src/components/tutorWidgets/roleR
 import { writeScopedStorage } from '../src/storage/profileScope';
 import { QUEST_SETS } from '../src/content/questSets';
 import { saveCaietEntry } from '../src/components/caietulLuiTata';
+import { buildMioritaSystemPrompt } from '../src/ai/mioritaTutorProxy';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -308,5 +309,67 @@ describe('P2 Polish — Tablet Ergonomics, Fonts, SW Precaching & Repo Hygiene',
     const artFiles = fs.readdirSync(path.join(repoRoot, 'public/art'));
     const dupes = artFiles.filter((f) => /miorita_(mascot_sheet|moodboard_)/.test(f));
     assert.deepStrictEqual(dupes, [], `Found unreferenced duplicate art files: ${dupes.join(', ')}`);
+  });
+});
+
+describe('Final Hardening — All P1/P2 Gaps Closed', () => {
+  const repoRoot = process.cwd();
+
+  it('escapes brandChildTarget in main.ts, destroys SyncStatusBadge on re-init, and routes score through MioritaDB.saveRug', () => {
+    const mainTs = fs.readFileSync(path.join(repoRoot, 'src/main.ts'), 'utf-8');
+    assert.ok(mainTs.includes('Pentru ${escapeHtml(activeChild.name)}</span>'), 'brandChildTarget must escape activeChild.name');
+    assert.ok(mainTs.includes('document.title = `Miorița — Pentru ${activeChild.name}`;'), 'document.title must not double-escape');
+    assert.ok(mainTs.includes('activeSyncBadge?.destroy()'), 'initApp must destroy previous SyncStatusBadge');
+    assert.ok(mainTs.includes('MioritaDB.saveRug('), 'updateScore must persist rug stitches via MioritaDB.saveRug');
+  });
+
+  it('wires all 9 grammar practice stations to recordSrsAttempt() and MioritaDB.recordAttempt()', () => {
+    const stations = [
+      'gradinaCuGenuri.ts',
+      'podulCui.ts',
+      'vanatorulDeEnglezisme.ts',
+      'moaraCuArticole.ts',
+      'potecaLuiSa.ts',
+      'fantanaPosesivelor.ts',
+      'targulDeNumere.ts',
+      'ecoulDinMunte.ts',
+      'atelierulDeCulori.ts',
+    ];
+    for (const file of stations) {
+      const src = fs.readFileSync(path.join(repoRoot, 'src/stations', file), 'utf-8');
+      assert.ok(src.includes('recordSrsAttempt('), `${file} must call recordSrsAttempt`);
+      assert.ok(src.includes('MioritaDB.recordAttempt('), `${file} must call MioritaDB.recordAttempt`);
+    }
+  });
+
+  it('personalizes live AI system prompt with dynamic childName and removes punitive red wrong-answer tints', () => {
+    const promptAna = buildMioritaSystemPrompt('Ana');
+    assert.ok(promptAna.includes('Ana'), 'System prompt must address active child Ana');
+    assert.ok(!promptAna.includes('Tudor'), 'System prompt must not hardcode Tudor for sibling profiles');
+
+    const tutorSrc = fs.readFileSync(path.join(repoRoot, 'src/stations/tutoreAgentic.ts'), 'utf-8');
+    assert.ok(!tutorSrc.includes('#C0292B') && !tutorSrc.includes('#FDE8E8'), 'TutoreAgentic must not flash red on wrong answers');
+    const ecouSrc = fs.readFileSync(path.join(repoRoot, 'src/stations/ecoulDinMunte.ts'), 'utf-8');
+    const culoriSrc = fs.readFileSync(path.join(repoRoot, 'src/stations/atelierulDeCulori.ts'), 'utf-8');
+    assert.ok(!ecouSrc.includes('#FFEBEE') && !culoriSrc.includes('#FFEBEE'), 'Practice stations must use warm amber, not red, on retries');
+  });
+
+  it('ships PNG PWA icons, neutral manifest, >=48px inline modal buttons, D1 rate_limits migration, and zero legacy dead files', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, 'public/manifest.json'), 'utf-8'));
+    assert.ok(!String(manifest.description).includes('Tudor'), 'Manifest description must be child-neutral');
+    assert.ok(manifest.icons.some((i: any) => i.src === '/art/icon-192.png' && i.type === 'image/png'));
+    assert.ok(manifest.icons.some((i: any) => i.src === '/art/icon-512.png' && i.type === 'image/png'));
+    assert.ok(fs.existsSync(path.join(repoRoot, 'public/art/icon-192.png')));
+    assert.ok(fs.existsSync(path.join(repoRoot, 'public/art/icon-512.png')));
+    assert.ok(fs.existsSync(path.join(repoRoot, 'migrations/0002_rate_limits.sql')));
+
+    assert.strictEqual(fs.existsSync(path.join(repoRoot, 'prototype.html')), false, 'Legacy prototype.html must be removed');
+    assert.strictEqual(fs.existsSync(path.join(repoRoot, 'review.html')), false, 'Legacy review.html must be removed');
+    assert.strictEqual(fs.existsSync(path.join(repoRoot, 'src/motifs/bannerResolver.ts')), false, 'Orphan bannerResolver.ts must be removed');
+
+    const famSrc = fs.readFileSync(path.join(repoRoot, 'src/components/familyModal.ts'), 'utf-8');
+    const caietSrc = fs.readFileSync(path.join(repoRoot, 'src/components/caietulLuiTata.ts'), 'utf-8');
+    assert.ok(!famSrc.includes('width: 36px; height: 36px'), 'FamilyModal close button must be >=48px');
+    assert.ok(!caietSrc.includes('width: 36px; height: 36px'), 'Caiet close button must be >=48px');
   });
 });

@@ -1,7 +1,7 @@
 // functions/api/auth/verify-pin.ts — Cloudflare Pages Function: Authenticated & Rate-Limited Parent PIN Verification
 import {
   Env,
-  checkRateLimit,
+  checkRateLimitDurable,
   corsPreflightResponse,
   hashSecret,
   jsonResponse,
@@ -27,11 +27,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     const familyId = auth.session.familyId;
     const pin = String(body.pin || '').trim();
-    if (!pin) {
+    const nextPin = body.newPin ? String(body.newPin).trim() : '';
+    if (!pin && !nextPin) {
       return jsonResponse({ success: false, error: 'pin is required' }, 400, request, env);
     }
 
-    const rl = checkRateLimit(`pin:${familyId}`, 5, 15 * 60 * 1000);
+    const rl = await checkRateLimitDurable(env, `pin:${familyId}`, 5, 15 * 60 * 1000);
     if (!rl.allowed) {
       return jsonResponse(
         { success: false, error: 'Prea multe încercări. Încearcă din nou mai târziu.', retryAfterSec: rl.retryAfterSec },
@@ -55,13 +56,37 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return jsonResponse({ success: false, error: 'Family not found' }, 404, request, env);
     }
 
+    const isUnset = family.parent_pin_hash.startsWith('unset$');
+    if (isUnset) {
+      if (!nextPin) {
+        return jsonResponse(
+          { success: false, error: 'Setează mai întâi un PIN parental propriu.' },
+          400,
+          request,
+          env
+        );
+      }
+      if (nextPin.length < 4 || nextPin.length > 12) {
+        return jsonResponse({ success: false, error: 'Noul PIN trebuie să aibă 4-12 caractere.' }, 400, request, env);
+      }
+      const newHash = await hashSecret(nextPin);
+      await db
+        .prepare('UPDATE families SET parent_pin_hash = ?, updated_at = ? WHERE id = ?')
+        .bind(newHash, Date.now(), familyId)
+        .run();
+      return jsonResponse({ success: true, verified: true, pinInitialized: true }, 200, request, env);
+    }
+
+    if (!pin) {
+      return jsonResponse({ success: false, error: 'pin is required' }, 400, request, env);
+    }
+
     const isValid = await verifySecret(pin, family.parent_pin_hash);
     if (!isValid) {
       return jsonResponse({ success: false, error: 'PIN incorect.' }, 401, request, env);
     }
 
-    if (body.newPin) {
-      const nextPin = String(body.newPin).trim();
+    if (nextPin) {
       if (nextPin.length < 4 || nextPin.length > 12) {
         return jsonResponse({ success: false, error: 'Noul PIN trebuie să aibă 4-12 caractere.' }, 400, request, env);
       }

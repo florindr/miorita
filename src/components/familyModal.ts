@@ -41,7 +41,7 @@ export class FamilyModal {
                 Profiluri Copii & Părinte
               </h2>
             </div>
-            <button id="btnCloseFamilyModal" style="background: var(--linen-card); border: 2px solid var(--walnut); border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; color: var(--walnut); font-weight: bold;">✕</button>
+            <button id="btnCloseFamilyModal" style="background: var(--linen-card); border: 2px solid var(--walnut); border-radius: 50%; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 18px; cursor: pointer; color: var(--walnut); font-weight: bold;">✕</button>
           </div>
 
           <!-- Navigation Tabs -->
@@ -161,10 +161,10 @@ export class FamilyModal {
             </div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button id="btnLockParent" style="background: #FFF; border: 1.5px solid var(--walnut-light); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer; color: var(--walnut);">
+            <button id="btnLockParent" style="background: #FFF; border: 1.5px solid var(--walnut-light); border-radius: 8px; min-height: 48px; padding: 10px 14px; font-size: 12px; font-weight: bold; cursor: pointer; color: var(--walnut);">
               🔒 Blochează
             </button>
-            <button id="btnLogoutFamily" style="background: #FFF; border: 1.5px solid var(--gen-feminin); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer; color: var(--gen-feminin);">
+            <button id="btnLogoutFamily" style="background: #FFF; border: 1.5px solid var(--gen-feminin); border-radius: 8px; min-height: 48px; padding: 10px 14px; font-size: 12px; font-weight: bold; cursor: pointer; color: var(--gen-feminin);">
               🚪 Schimbă Familia
             </button>
           </div>
@@ -198,7 +198,7 @@ export class FamilyModal {
           </div>
 
           <div style="text-align: right;">
-            <button id="btnSaveChild" style="background: var(--gen-neutru); color: #FFF; border: none; border-radius: 6px; padding: 8px 18px; font-weight: bold; font-size: 14px; cursor: pointer;">
+            <button id="btnSaveChild" style="background: var(--gen-neutru); color: #FFF; border: none; border-radius: 8px; min-height: 48px; padding: 10px 20px; font-weight: bold; font-size: 14px; cursor: pointer;">
               Salvează Copilul ✓
             </button>
           </div>

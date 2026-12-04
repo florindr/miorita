@@ -356,6 +356,49 @@ export function checkRateLimit(
   return { allowed: true, retryAfterSec: 0 };
 }
 
+export async function checkRateLimitDurable(
+  env: Env,
+  bucketKey: string,
+  maxRequests: number,
+  windowMs: number
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const db = env.MIORITA_DB || env.CLAWEY_DB;
+  if (!db) {
+    return checkRateLimit(bucketKey, maxRequests, windowMs);
+  }
+
+  const now = Date.now();
+  try {
+    const row = await db
+      .prepare('SELECT count, window_start FROM rate_limits WHERE bucket_key = ? LIMIT 1')
+      .bind(bucketKey)
+      .first<{ count: number; window_start: number }>();
+
+    if (!row || now - row.window_start >= windowMs) {
+      await db
+        .prepare(
+          'INSERT INTO rate_limits (bucket_key, count, window_start, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(bucket_key) DO UPDATE SET count = excluded.count, window_start = excluded.window_start, updated_at = excluded.updated_at'
+        )
+        .bind(bucketKey, 1, now, now)
+        .run();
+      return { allowed: true, retryAfterSec: 0 };
+    }
+
+    if (row.count >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((row.window_start + windowMs - now) / 1000));
+      return { allowed: false, retryAfterSec };
+    }
+
+    await db
+      .prepare('UPDATE rate_limits SET count = count + 1, updated_at = ? WHERE bucket_key = ?')
+      .bind(now, bucketKey)
+      .run();
+    return { allowed: true, retryAfterSec: 0 };
+  } catch {
+    return checkRateLimit(bucketKey, maxRequests, windowMs);
+  }
+}
+
 export function resetRateLimitsForTests(): void {
   rateLimitBuckets.clear();
 }

@@ -16,6 +16,8 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const ARTICLE_ITEMS: ArticleItem[] = ARTICLE_BANK.slice(0, 5);
@@ -305,6 +307,8 @@ export class MoaraCuArticoleStation {
       this.score += 15;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'articole', true);
+      recordSrsAttempt(item.id, 'ART', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'ART', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
@@ -338,6 +342,8 @@ export class MoaraCuArticoleStation {
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'articole', false);
+      recordSrsAttempt(item.id, 'ART', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'ART', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${item.hint} Încearcă din nou!`,
         score: this.score,

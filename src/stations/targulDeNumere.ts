@@ -18,6 +18,8 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const NUMBER_ITEMS: NumberItem[] = NUMBER_BANK.slice(0, 4);
@@ -346,6 +348,9 @@ export class TargulDeNumereStation {
       this.score += 15;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'numere', true);
+      const curId = this.getCurrentItem().id;
+      recordSrsAttempt(curId, 'NUM', true);
+      void MioritaDB.recordAttempt({ itemId: curId, category: 'NUM', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
@@ -378,6 +383,9 @@ export class TargulDeNumereStation {
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'numere', false);
+      const curId = this.getCurrentItem().id;
+      recordSrsAttempt(curId, 'NUM', false);
+      void MioritaDB.recordAttempt({ itemId: curId, category: 'NUM', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${hint} Încearcă din nou!`,
         score: this.score,

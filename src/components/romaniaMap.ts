@@ -180,15 +180,15 @@ export class RomaniaMap {
 
           <div style="display: flex; align-items: center; gap: 8px;">
             <div style="background: var(--linen-pure); border: 1px solid var(--linen-dark); border-radius: 999px; padding: 2px; display: inline-flex;">
-              <button id="btnViewMap" class="map-view-toggle ${this.viewMode === 'map' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'map' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'map' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; cursor: pointer;">
+              <button id="btnViewMap" class="map-view-toggle ${this.viewMode === 'map' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'map' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'map' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;">
                 🗺️ Harta
               </button>
-              <button id="btnViewCards" class="map-view-toggle ${this.viewMode === 'cards' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'cards' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'cards' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; cursor: pointer;">
+              <button id="btnViewCards" class="map-view-toggle ${this.viewMode === 'cards' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'cards' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'cards' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;">
                 📋 Listă
               </button>
             </div>
 
-            <button id="btnHeroQuest" style="background: var(--linen-card); color: var(--walnut); border: 1.5px solid var(--gold-bell); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            <button id="btnHeroQuest" style="background: var(--linen-card); color: var(--walnut); border: 1.5px solid var(--gold-bell); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
               <span>⚡</span> Antrenamentul Zilei (3 min)
             </button>
           </div>
