@@ -17,6 +17,7 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 import { recordSrsAttempt } from '../storage/srs';
 import { MioritaDB } from '../storage/db';
 
@@ -204,7 +205,7 @@ export class PotecaLuiSaStation {
           <div class="round-complete-icon">🪨 🎉 🐑</div>
           <h3>Pârâul a Fost Trecut cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai sărit pe toate cele 5 pietre fermecate „SĂ”, iar Miorița a ajuns teafără pe celălalt mal!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai sărit pe toate cele 5 pietre fermecate „SĂ”, iar Miorița a ajuns teafără pe celălalt mal!
           </p>
 
           <div class="round-stats-box">
@@ -310,7 +311,7 @@ export class PotecaLuiSaStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou pe Potecă!</strong> ${profile.name}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.fullCorrect}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou pe Potecă!</strong> ${escapeHtml(profile.name)}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.fullCorrect}</strong>!`,
           score: this.score,
         });
       } else {

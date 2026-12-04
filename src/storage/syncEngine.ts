@@ -13,17 +13,20 @@ export class SyncEngine {
   private static listeners: Array<(status: SyncStatusState) => void> = [];
   private static syncIntervalId: ReturnType<typeof setInterval> | null = null;
   private static isSyncing = false;
+  private static initialized = false;
+  private static handleOnline = (): void => {
+    this.syncNow().catch(() => {});
+  };
+  private static handleOffline = (): void => {
+    this.setStatus('offline');
+  };
 
   static init(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.initialized) return;
+    this.initialized = true;
 
-    window.addEventListener('online', () => {
-      this.syncNow().catch(() => {});
-    });
-
-    window.addEventListener('offline', () => {
-      this.setStatus('offline');
-    });
+    window.addEventListener('online', this.handleOnline);
+    window.addEventListener('offline', this.handleOffline);
 
     if (!this.syncIntervalId) {
       this.syncIntervalId = setInterval(() => {
@@ -32,6 +35,18 @@ export class SyncEngine {
         }
       }, 120000);
     }
+  }
+
+  static destroy(): void {
+    if (typeof window !== 'undefined' && this.initialized) {
+      window.removeEventListener('online', this.handleOnline);
+      window.removeEventListener('offline', this.handleOffline);
+    }
+    if (this.syncIntervalId) {
+      clearInterval(this.syncIntervalId);
+      this.syncIntervalId = null;
+    }
+    this.initialized = false;
   }
 
   static getStatus(): SyncStatusState {

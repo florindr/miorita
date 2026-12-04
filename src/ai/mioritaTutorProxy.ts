@@ -352,14 +352,14 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
       ) {
         return {
           type: 'RoleReversalDetector',
-          titleRo: raw.titleRo || 'Profesorul Tudor: Prinde greșeala Mioriței!',
+          titleRo: raw.titleRo || 'Profesorul de Azi: Prinde greșeala Mioriței!',
           category: raw.category || focusCategory,
           mioritaQuoteWords: raw.mioritaQuoteWords.map(String),
           mistakeWordIndices: raw.mistakeWordIndices.map(Number),
           mistakePhraseRo: String(raw.mistakePhraseRo || 'greșeala'),
           correctedPhraseRo: String(raw.correctedPhraseRo || 'forma corectă'),
           fullCorrectedSentenceRo: String(raw.fullCorrectedSentenceRo || raw.mioritaQuoteWords.join(' ')),
-          explanationRo: String(raw.explanationRo || 'Bravo, Profesorul Tudor! Ai prins capcana Mioriței!'),
+          explanationRo: String(raw.explanationRo || 'Bravo! Ai prins capcana Mioriței!'),
         };
       }
 
@@ -444,7 +444,7 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
     } else {
       words = [
         {
-          word: 'Tudor',
+          word: 'Miorița',
           role: 'substantiv',
           roleLabel: 'Substantiv Propriu (Subiect)',
           questionHook: 'Cine?',

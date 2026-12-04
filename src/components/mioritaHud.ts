@@ -36,6 +36,8 @@ export class MioritaHud {
   private isMinimized = false;
   private currentSpeech = '';
   private currentBridge = '';
+  private micTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private activeRecognition: { stop?: () => void } | null = null;
 
   private getActiveChildName(): string {
     return escapeHtml(FamilyAuth.getActiveProfile().name || 'prietene');
@@ -261,6 +263,7 @@ export class MioritaHud {
 
     try {
       const recognition = new SpeechRec();
+      this.activeRecognition = recognition;
       recognition.lang = 'ro-RO';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
@@ -269,11 +272,13 @@ export class MioritaHud {
       this.btnMic.classList.add('listening');
       this.btnMic.innerHTML = `<span>🔴</span> <span>Te ascult...</span>`;
 
+      if (this.micTimeoutId) clearTimeout(this.micTimeoutId);
       const timeoutId = setTimeout(() => {
         try {
           recognition.stop();
         } catch {}
       }, 5000);
+      this.micTimeoutId = timeoutId;
 
       recognition.onresult = (event: any) => {
         clearTimeout(timeoutId);
@@ -338,5 +343,20 @@ export class MioritaHud {
       this.bubbleCard.style.display = 'block';
       this.pillBtn.style.display = 'none';
     }
+  }
+
+  destroy(): void {
+    if (this.micTimeoutId) {
+      clearTimeout(this.micTimeoutId);
+      this.micTimeoutId = null;
+    }
+    try {
+      this.activeRecognition?.stop?.();
+    } catch {
+      // ignore
+    }
+    this.activeRecognition = null;
+    this.isListening = false;
+    this.container.remove();
   }
 }

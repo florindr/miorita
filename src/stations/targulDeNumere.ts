@@ -18,6 +18,7 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 import { recordSrsAttempt } from '../storage/srs';
 import { MioritaDB } from '../storage/db';
 
@@ -218,7 +219,7 @@ export class TargulDeNumereStation {
           <div class="round-complete-icon">⚖️ 🎉 🍎</div>
           <h3>Cântărire Încheiată cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cântărit și numărat corect toate cele 5 comenzi de la Târgul de Numere!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cântărit și numărat corect toate cele 5 comenzi de la Târgul de Numere!
           </p>
 
           <div class="round-stats-box">
@@ -355,7 +356,7 @@ export class TargulDeNumereStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Târg!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${correctPhrase}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Târg!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${correctPhrase}</strong>!`,
           score: this.score,
         });
       } else {

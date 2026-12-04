@@ -16,6 +16,7 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 import { recordSrsAttempt } from '../storage/srs';
 import { MioritaDB } from '../storage/db';
 
@@ -204,7 +205,7 @@ export class MoaraCuArticoleStation {
           <div class="round-complete-icon">⚙️ 🎉 🌾</div>
           <h3>Făina a Fost Măcinată cu Succes!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cernut și potrivit toate cele 6 cuvinte din acest sac de grâu de la Moară!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cernut și potrivit toate cele 6 cuvinte din acest sac de grâu de la Moară!
           </p>
 
           <div class="round-stats-box">
@@ -313,7 +314,7 @@ export class MoaraCuArticoleStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Moară!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.articledWord}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Moară!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.articledWord}</strong>!`,
           score: this.score,
         });
       } else {

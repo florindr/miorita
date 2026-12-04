@@ -16,6 +16,7 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 import { recordSrsAttempt } from '../storage/srs';
 import { MioritaDB } from '../storage/db';
 
@@ -221,7 +222,7 @@ export class GradinaCuGenuriStation {
           <div class="round-complete-icon">🧺 🎉</div>
           <h3>Rond Încheiat cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cules și potrivit toate cele 6 cuvinte din acest rond din Grădina cu Genuri.
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cules și potrivit toate cele 6 cuvinte din acest rond din Grădina cu Genuri.
           </p>
 
           <div class="round-stats-box">
@@ -361,7 +362,7 @@ export class GradinaCuGenuriStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>URA! Nivel Nou deblocat!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${ruleSpoken}</strong>.`,
+          prompt: `🎉 <strong>URA! Nivel Nou deblocat!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${ruleSpoken}</strong>.`,
           score: this.score,
         });
       } else {

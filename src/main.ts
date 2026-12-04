@@ -39,11 +39,14 @@ SyncEngine.init();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let activeSyncBadge: SyncStatusBadge | null = null;
+let activeHud: MioritaHud | null = null;
 let activeStationInstance: { destroy?: () => void } | null = null;
 
 function initApp() {
   activeSyncBadge?.destroy();
   activeSyncBadge = null;
+  activeHud?.destroy();
+  activeHud = null;
   activeStationInstance?.destroy?.();
   activeStationInstance = null;
   if (!FamilyAuth.hasCompletedSetup()) {
@@ -60,6 +63,8 @@ function initApp() {
 function renderGameApp() {
   activeSyncBadge?.destroy();
   activeSyncBadge = null;
+  activeHud?.destroy();
+  activeHud = null;
   activeStationInstance?.destroy?.();
   activeStationInstance = null;
   const activeChild = FamilyAuth.getActiveProfile();
@@ -150,6 +155,7 @@ syncBadgeRoot.appendChild(syncBadge.getElement());
 const hud = new MioritaHud({
   initialPrompt: `Bună, ${escapeHtml(activeChild.name)}! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!`
 });
+activeHud = hud;
 hudRoot.appendChild(hud.getElement());
 
 mascotAvatar.addEventListener('click', () => {

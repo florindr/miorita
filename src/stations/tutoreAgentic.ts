@@ -119,7 +119,8 @@ export class TutoreAgenticStation {
     this.scenario = buildTutorScenario(
       this.activeLesson.category,
       this.activeCheckpoint.secondaryCategory,
-      this.selectedTopic.id
+      this.selectedTopic.id,
+      FamilyAuth.getActiveProfile().name || undefined
     );
     this.scenario.parolaDeCina = this.activeLesson.parolaDeCinaRo;
 
@@ -675,7 +676,7 @@ export class TutoreAgenticStation {
                   hasWrongAttempt
                     ? `
                   <div style="background: #FFF6E8; border: 1.5px solid #D9822B; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #7A3E00;">
-                    🤔 Nu este „${this.lastWrongOptionText}”. Indiciu: ${cleanExplanation} — Alege varianta corectă de mai sus!
+                    🤔 Nu este „${escapeHtml(this.lastWrongOptionText)}”. Indiciu: ${cleanExplanation} — Alege varianta corectă de mai sus!
                   </div>
                 `
                     : ''

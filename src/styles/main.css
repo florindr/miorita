@@ -1075,9 +1075,9 @@ body {
 }
 
 .grammar-quiz-option-btn.wrong {
-  background: #FDE8E8 !important;
-  border-color: var(--gen-feminin) !important;
-  color: var(--gen-feminin) !important;
+  background: #FFF6E8 !important;
+  border-color: var(--gold-bell) !important;
+  color: #7A3E00 !important;
 }
 
 .syntax-word-btn {
@@ -2082,4 +2082,9 @@ button,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Universal tablet touch-target floor for all standalone action buttons */
+button:not(.inline-audio-halo):not(.color-coded-word-btn) {
+  min-height: 48px;
 }

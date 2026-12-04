@@ -16,6 +16,7 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
 import { recordSrsAttempt } from '../storage/srs';
 import { MioritaDB } from '../storage/db';
 
@@ -201,7 +202,7 @@ export class VanatorulDeEnglezismeStation {
           <div class="round-complete-icon">🦅 🎉 🏹</div>
           <h3>Vânătoare Încheiată cu Succes!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai ochit și corectat toate cele 5 capcane din engleză din această rundă!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai ochit și corectat toate cele 5 capcane din engleză din această rundă!
           </p>
 
           <div class="round-stats-box">
@@ -303,12 +304,12 @@ export class VanatorulDeEnglezismeStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Vânătoare!</strong> ${profile.name}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem curat românește: <strong>${item.authenticRom}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Vânătoare!</strong> ${escapeHtml(profile.name)}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem curat românește: <strong>${item.authenticRom}</strong>!`,
           score: this.score,
         });
       } else {
         this.onStateChange({
-          prompt: `Excelent, ${profile.name}! Zicem: <strong>${item.authenticRom}</strong>! Ai ochit englezismul!`,
+          prompt: `Excelent, ${escapeHtml(profile.name)}! Zicem: <strong>${item.authenticRom}</strong>! Ai ochit englezismul!`,
           score: this.score,
         });
       }

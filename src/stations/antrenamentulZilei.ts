@@ -3,6 +3,7 @@
 // Allows choosing either the Daily Quick Quest (5 prioritized items) or any of the 10 Quest Sets (10 items each).
 
 import { sound } from '../audio/synth';
+import { MioritaDB } from '../storage/db';
 import { getDueCards, getSrsCards, recordSrsAttempt } from '../storage/srs';
 import { FamilyAuth } from '../auth/familyAuth';
 import { getCaietEntries } from '../components/caietulLuiTata';
@@ -192,6 +193,7 @@ export class AntrenamentulZileiStation {
           }
 
           recordSrsAttempt(item.id, item.category, true);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: item.category, correct: true });
           this.sessionScore += 20;
           this.correctCount++;
 
@@ -208,11 +210,12 @@ export class AntrenamentulZileiStation {
           this.pendingTimers.add(t);
         } else {
           sound.playGentleNudge();
-          btn.style.borderColor = '#C0292B';
-          btn.style.background = '#FDE8E8';
+          btn.style.borderColor = '#D9822B';
+          btn.style.background = '#FFF6E8';
           btn.disabled = true;
           btn.style.opacity = '0.65';
           recordSrsAttempt(item.id, item.category, false);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: item.category, correct: false });
 
           if (feedbackEl) {
             feedbackEl.style.display = 'block';
