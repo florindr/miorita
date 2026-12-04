@@ -15,25 +15,25 @@ export interface SidebarItem {
 
 export const SIDEBAR_ITEMS: SidebarItem[] = [
   // Primary Calm Rooms (Top core views)
-  { id: 'tutore_agentic', label: 'Învățăm cu Miorița', icon: '🐑', color: 'var(--gold-bell)', group: 'main' },
-  { id: 'map', label: 'Harta României', icon: '🗺️', group: 'main' },
-  { id: 'scoala', label: 'Cartea Culorilor', icon: '🎨', color: 'var(--walnut)', group: 'main' },
-  { id: 'stana', label: 'Covorul Meu', icon: '🧵', group: 'main' },
+  { id: 'tutore_agentic', label: 'Lecția de azi', icon: '🐑', color: 'var(--gold-bell)', group: 'main' },
+  { id: 'map', label: 'Harta satului', icon: '🗺️', group: 'main' },
+  { id: 'scoala', label: 'Cartea gramaticii', icon: '🎨', color: 'var(--walnut)', group: 'main' },
+  { id: 'stana', label: 'Covorul meu', icon: '🧵', group: 'main' },
 
   // Collapsible Village Mini-Games (9 stations + Quick 3m Review)
   { id: 'quest', label: 'Antrenament Rapid (3m)', icon: '⚡', color: 'var(--gold-bell)', group: 'ateliere' },
   { id: 'gen', label: 'Grădina cu Genuri', icon: '🧺', color: 'var(--gen-feminin)', group: 'ateliere' },
   { id: 'cas', label: 'Podul „A cui? Cui?”', icon: '🪵', group: 'ateliere' },
   { id: 'art', label: 'Moara cu Articole', icon: '🌾', color: 'var(--gold-bell)', group: 'ateliere' },
-  { id: 'clq', label: 'Englezisme', icon: '🦅', color: 'var(--gen-masculin)', group: 'ateliere' },
-  { id: 'sub', label: 'Poteca lui Să', icon: '🪨', color: 'var(--gen-neutru)', group: 'ateliere' },
-  { id: 'pos', label: 'Fântâna Posesivelor', icon: '🪣', color: 'var(--clay-terracotta)', group: 'ateliere' },
+  { id: 'clq', label: 'Spune pe românește', icon: '🦅', color: 'var(--gen-masculin)', group: 'ateliere' },
+  { id: 'sub', label: 'Poteca lui „să”', icon: '🪨', color: 'var(--gen-neutru)', group: 'ateliere' },
+  { id: 'pos', label: 'Fântâna „al, a, ai, ale”', icon: '🪣', color: 'var(--clay-terracotta)', group: 'ateliere' },
   { id: 'num', label: 'Târgul de Numere', icon: '⚖️', color: 'var(--walnut-light)', group: 'ateliere' },
   { id: 'cli', label: 'Ecoul din Munte', icon: '⛰️', color: 'var(--gen-masculin)', group: 'ateliere' },
   { id: 'agr', label: 'Atelierul de Culori', icon: '🎨', color: 'var(--gen-feminin)', group: 'ateliere' },
 
   // Zona Părinților
-  { id: 'caiet', label: 'Caietul lui Tata', icon: '📓', group: 'parent' },
+  { id: 'caiet', label: 'Părinți & Caiet', icon: '🔒', group: 'parent' },
 ];
 
 export class SidebarNav {
@@ -134,7 +134,7 @@ export class SidebarNav {
               class="sidebar-accordion-toggle ${this.isCollapsed ? 'hidden' : ''}"
               style="width: 100%; display: ${this.isCollapsed ? 'none' : 'flex'}; align-items: center; justify-content: space-between; background: transparent; border: none; min-height: 48px; padding: 10px 12px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #7A6858; cursor: pointer; border-radius: 6px;"
             >
-              <span>🎯 Exerciții pe Teme (9)</span>
+              <span>🎯 Jocuri pe subiecte (10)</span>
               <span>${showAteliere ? '▴' : '▾'}</span>
             </button>
             <div
@@ -159,7 +159,7 @@ export class SidebarNav {
       <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
         <button class="mobile-nav-item ${this.activeStation === 'tutore_agentic' ? 'active' : ''}" data-station="tutore_agentic">
           <span style="font-size: 20px;">🐑</span>
-          <span>Miorița AI</span>
+          <span>Lecția</span>
         </button>
         <button class="mobile-nav-item ${this.activeStation === 'map' ? 'active' : ''}" data-station="map">
           <span style="font-size: 20px;">🗺️</span>
@@ -171,7 +171,7 @@ export class SidebarNav {
         </button>
         <button class="mobile-nav-item ${this.activeStation === 'stana' ? 'active' : ''}" data-station="stana">
           <span style="font-size: 20px;">🧵</span>
-          <span>Covor</span>
+          <span>Covorul</span>
         </button>
         <button id="btnMobileMenuToggle" class="mobile-nav-item">
           <span style="font-size: 20px;">☰</span>

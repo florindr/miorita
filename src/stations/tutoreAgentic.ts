@@ -538,7 +538,7 @@ export class TutoreAgenticStation {
               <span style="font-size: 12px; font-weight: 800; color: #7C6A58; text-transform: uppercase; letter-spacing: 0.04em;">
                 Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo)}
               </span>
-              <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această pepită">
+              <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această lecție">
                 ${repDots}
               </span>
             </div>
@@ -713,56 +713,25 @@ export class TutoreAgenticStation {
           }
         </div>
 
-        <!-- QUIET, UNOBTRUSIVE FOOTER LINKS BELOW THE CARD -->
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 6px; font-size: 12px; color: #7C6A58; flex-wrap: wrap; gap: 8px;">
-          <button
-            type="button"
-            id="btnToggleNuggetPicker"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-          >
-            🧭 Schimbă pepita (${nuggetSpec.nuggetIndex}/10)
-          </button>
-
+        <!-- CALM 2-ACTION KID FOOTER BELOW THE CARD -->
+        <div style="display: flex; align-items: center; justify-content: center; padding: 10px 6px; font-size: 13px; color: #7C6A58; flex-wrap: wrap; gap: 14px;">
           <button
             type="button"
             id="btnToggleWidget"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px;"
           >
-            🧩 ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc interactiv'}
+            🧩 ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc'}
           </button>
-
           <button
             type="button"
             id="btnToggleAskDrawer"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px;"
           >
             💬 Întreab-o pe Miorița
           </button>
-
           ${
-            this.onOpenYearPlan
-              ? `
-            <button
-              type="button"
-              id="btnOpenYearPlanFromStudio"
-              style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-            >
-              📖 Fișe & Plan
-            </button>
-          `
-              : ''
-          }
-          ${
-            this.onBackToMap
-              ? `
-            <button
-              type="button"
-              id="btnBackToMapFromTutor"
-              style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-            >
-              🗺️ Hartă
-            </button>
-          `
+            FamilyAuth.isParentUnlocked()
+              ? `<button type="button" id="btnToggleNuggetPicker" style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;">🧭 Schimbă lecția (${nuggetSpec.nuggetIndex}/10)</button>`
               : ''
           }
         </div>

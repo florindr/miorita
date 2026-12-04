@@ -47,9 +47,9 @@ export class AntrenamentulZileiStation {
         dynamicItems.push({
           id: 'CAIET-' + (entry.id || idx),
           setId: 0,
-          setName: 'Caietul lui Tata',
+          setName: 'Caietul Părintelui',
           category: (entry.category as any) || 'CLQ',
-          badge: '📓 Din Caietul lui Tata',
+          badge: '📓 Din Caietul Părintelui',
           title: 'Capcană de acasă',
           situation: 'Când vorbim în familie:',
           englishTrap: entry.said,
@@ -280,7 +280,7 @@ export class AntrenamentulZileiStation {
             Alege Alt Set 📜
           </button>
           <button id="btnBackToVillage" style="background: var(--walnut); color: #FFF; border: none; border-radius: 999px; padding: 14px 28px; font-family: var(--font-serif); font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: var(--soft-shadow);">
-            Harta Satului 🗺️
+            Harta satului 🗺️
           </button>
         </div>
       </section>

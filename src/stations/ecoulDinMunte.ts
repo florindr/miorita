@@ -222,15 +222,15 @@ export class EcoulDinMunteStation {
       <section class="station-card">
         <div class="round-complete-stage">
           <div class="round-complete-icon">⛰️ 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>Bravo, <strong>${childName}</strong>! Ai rezolvat toate cele ${CLITIC_ITEMS.length} ecouri din munți!</p>
           <div class="round-stats-box">
-            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Scor rundă</span><span class="round-stat-val">${this.score} ⭐</span></div>
             <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
           </div>
           <div class="round-actions-row">
-            <button id="btnNextRound" class="btn-round-next">⛰️ Rond Nou (${CLITIC_ITEMS.length} Ecouri) ➔</button>
-            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+            <button id="btnNextRound" class="btn-round-next">⛰️ Rundă nouă (${CLITIC_ITEMS.length} Ecouri) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia runda</button>
           </div>
         </div>
       </section>

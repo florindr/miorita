@@ -188,7 +188,7 @@ export class GradinaCuGenuriStation {
 
         <!-- Progress Woven Band -->
         <div class="progress-container">
-          <span>Progres rond ${this.roundCount}: ${this.currentIndex + 1} / ${this.currentBatch.length}</span>
+          <span>Progres runda ${this.roundCount}: ${this.currentIndex + 1} / ${this.currentBatch.length}</span>
           <div class="progress-dots">
             ${this.currentBatch
               .map(
@@ -220,9 +220,9 @@ export class GradinaCuGenuriStation {
 
         <div class="round-complete-stage">
           <div class="round-complete-icon">🧺 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>
-            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cules și potrivit toate cele 6 cuvinte din acest rond din Grădina cu Genuri.
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cules și potrivit toate cele 6 cuvinte din această rundă din Grădina cu Genuri.
           </p>
 
           <div class="round-stats-box">
@@ -242,10 +242,10 @@ export class GradinaCuGenuriStation {
 
           <div class="round-actions-row">
             <button id="btnNextRound" class="btn-round-next">
-              🌱 Rond Nou (Alte 6 Cuvinte) ➔
+              🌱 Rundă nouă (Alte 6 Cuvinte) ➔
             </button>
             <button id="btnReplayRound" class="btn-round-replay">
-              🔄 Reia Acest Rond
+              🔄 Reia runda
             </button>
           </div>
         </div>

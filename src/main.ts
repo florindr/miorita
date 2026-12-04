@@ -99,7 +99,7 @@ function renderGameApp() {
 
         <div class="score-badge">
           <span class="bell-icon">🔔</span>
-          <span>Ochiuri: <span id="scoreDisplay">${globalScore}</span></span>
+          <span>Cusături: <span id="scoreDisplay">${globalScore}</span></span>
         </div>
 
         <button id="btnProfileSwitch" style="background: var(--linen-card); border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--walnut); display: flex; align-items: center; gap: 6px;" title="Schimbă profilul copilului sau intră în zona părinților">
@@ -218,6 +218,16 @@ function openCaietulLuiTata() {
       () => {},
       () => {
         initApp();
+      }
+,
+      {
+        onOpenCaiet: () => openCaietulLuiTata(),
+        onOpenYearPlan: () => {
+          currentStation = 'scoala';
+          sidebar.setActiveStation('scoala');
+          hudRoot.style.display = 'none';
+          openCasaGramaticii(true, 'plan_agentic');
+        },
       }
     );
     (famModal as any).activeTab = 'parent';
@@ -474,7 +484,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     agrStation.render(stationRoot);
   } else if (station === 'stana') {
     hud.say(
-      'Iată <strong>Covorul tău românesc</strong>! Fiecare exercițiu rezolvat adaugă fire și modele de lăvicer.'
+      'Iată <strong>Covorul tău românesc</strong>! Fiecare exercițiu rezolvat adaugă fire și modele tradiționale.'
     );
     const stana = new StanaMioriteiStation(globalScore);
     activeStationInstance = stana;

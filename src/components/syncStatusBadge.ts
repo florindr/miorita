@@ -72,6 +72,7 @@ export class SyncStatusBadge {
 
     this.element.title = title;
     this.element.className = `sync-status-badge status-${statusClass}`;
+    this.element.style.display = status === 'synced' ? 'none' : 'inline-flex';
     this.element.innerHTML = `
       <span class="sync-icon ${status === 'syncing' ? 'spin' : ''}">${icon}</span>
       <span class="sync-text">${text}</span>

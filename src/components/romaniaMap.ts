@@ -21,8 +21,8 @@ export interface MapStationPin {
 export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'tutore_agentic',
-    title: 'Călătoria cu Miorița (10 Min)',
-    subtitle: 'Sesiunea ta zilnică de poveste, voce și ateliere vizuale (Planul de 1 An)',
+    title: 'Lecția de azi (10 min)',
+    subtitle: 'Povestea ta zilnică de 10 minute cu Miorița',
     folkTag: 'Inima Carpaților',
     icon: '🐑✨',
     x: '47%',
@@ -31,8 +31,8 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'stana',
-    title: 'Stâna Mioriței',
-    subtitle: 'Covorul de lăvicer țesut cu punctele tale',
+    title: 'Covorul meu',
+    subtitle: 'Covorul românesc țesut cu cusăturile tale',
     folkTag: 'Plaiul Carpaților',
     icon: '🐑',
     x: '34%',
@@ -41,7 +41,7 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'scoala',
-    title: 'Casa Gramaticii (Școala)',
+    title: 'Cartea gramaticii',
     subtitle: 'Cei 5 Meșteri ai Vorbirii și Detectorul de Cuvinte',
     folkTag: 'Vatra Satului',
     icon: '🏫',
@@ -52,7 +52,7 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'cas',
     title: 'Podul „A cui? Cui?”',
-    subtitle: 'Genitivul românesc: „casa bunicii”, nu „casa la bunica”',
+    subtitle: '„Casa bunicii”, nu „casa la bunica”',
     folkTag: 'Pârâul Iute',
     icon: '🪵',
     x: '58%',
@@ -63,7 +63,7 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'art',
     title: 'Moara cu Articole',
-    subtitle: 'Articolul hotărât (-ul, -a, -le) și capcanele prepozițiilor',
+    subtitle: 'Sfârșitul cuvintelor (-ul, -a, -le)',
     folkTag: 'Valea Morii',
     icon: '🌾',
     x: '70.5%',
@@ -74,7 +74,7 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'cli',
     title: 'Ecoul din Munte',
-    subtitle: 'Dublarea clitică și prepoziția „pe”: „L-am văzut pe Ion”',
+    subtitle: '„L-am văzut pe Ion” — când punem „pe”',
     folkTag: 'Vârful Ecou',
     icon: '⛰️',
     x: '27%',
@@ -94,8 +94,8 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'sub',
-    title: 'Poteca lui Să',
-    subtitle: 'Puntea conjunctivului: „vreau să merg”, „pot să ajut”',
+    title: 'Poteca lui „să”',
+    subtitle: '„Vreau să merg”, „pot să ajut”',
     folkTag: 'Pasul de Munte',
     icon: '🪨',
     x: '42%',
@@ -105,8 +105,8 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'clq',
-    title: 'Vânătorul de Englezisme',
-    subtitle: 'Vânăm expresii traduse mot-à-mot: „am 8 ani”, „are sens”',
+    title: 'Spune pe românește',
+    subtitle: '„Am 8 ani”, „are sens” — expresii pe românește',
     folkTag: 'Piscul Vulturilor',
     icon: '🦅',
     x: '23%',
@@ -116,8 +116,8 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'pos',
-    title: 'Fântâna Posesivelor',
-    subtitle: 'Articolul posesiv: „un prieten al meu”, „o carte a mea”',
+    title: 'Fântâna lui „al, a, ai, ale”',
+    subtitle: '„Un prieten al meu”, „o carte a mea”',
     folkTag: 'Câmpia Fântânii',
     icon: '🪣',
     x: '53%',
@@ -138,7 +138,7 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'agr',
     title: 'Atelierul de Culori',
-    subtitle: 'Acordul adjectivelor și topica: substantivul înaintea culorii',
+    subtitle: '„Mașina roșie”, „casa mare” — culoarea după cuvânt',
     folkTag: 'Boieria de Lut',
     icon: '🎨',
     x: '35%',
@@ -171,7 +171,7 @@ export class RomaniaMap {
         <div class="map-topbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #FFFDF9; border: 1.5px solid var(--linen-dark); border-radius: 16px; padding: 10px 16px;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <h2 style="font-family: var(--font-serif); font-size: 19px; color: var(--walnut); margin: 0; display: flex; align-items: center; gap: 8px;">
-              <span>🗺️</span> Harta României Mioritice
+              <span>🗺️</span> Harta satului
             </h2>
             <span style="font-size: 12px; color: #7C6A58;">
               · Alege un joc din sat

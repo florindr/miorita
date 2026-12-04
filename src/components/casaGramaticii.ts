@@ -389,7 +389,7 @@ export class CasaGramaticiiModal {
   private onStartAgenticLesson?: (lessonNumber: number) => void;
   private inlineMode: boolean;
 
-  private currentTopic: GrammarTopic = 'plan_agentic';
+  private currentTopic: GrammarTopic = 'substantiv';
   private currentSentenceIndex = 0;
   private activeWordInfo: SyntaxWord | null = null;
   private quizAnswered: Record<string, number> = {};
@@ -430,7 +430,7 @@ export class CasaGramaticiiModal {
 
     const closeBtnHtml = this.inlineMode
       ? `<button id="btnStartCurrentLessonHeader" style="background: var(--walnut); border: none; border-radius: 999px; min-height: 48px; padding: 10px 18px; font-size: 12px; font-weight: 800; cursor: pointer; color: #FFF; display: inline-flex; align-items: center; gap: 6px;">
-           🐑 Înapoi la Pepită ➔
+           🐑 Înapoi la lecție ➔
          </button>`
       : `<button id="btnCloseGrammar" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 999px; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--walnut); display: flex; align-items: center; justify-content: center;">
            ✕
@@ -441,39 +441,39 @@ export class CasaGramaticiiModal {
           <!-- Top Header -->
           <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">🎨 Școala din Sat — Casa Gramaticii</h2>
-              <p style="font-size: 13px; color: #7C6A58; margin: 2px 0 0 0;">Cartea Culorilor pentru Cuvinte & Detectorul Vizual</p>
+              <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">🎨 Cartea gramaticii</h2>
+              <p style="font-size: 13px; color: #7C6A58; margin: 2px 0 0 0;">Culorile cuvintelor, detectorul vizual și planul de 1 an</p>
             </div>
             ${closeBtnHtml}
           </div>
 
-          <!-- Clean Color-Coded Pillar Tabs -->
-          <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; flex-wrap: wrap;">
-            <button class="grammar-tab-btn ${this.currentTopic === 'substantiv' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--gen-masculin);">
-              🔵 Substantivul
-            </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'adjectiv' ? 'active' : ''}" data-topic="adjectiv" style="border-color: var(--gen-neutru);">
-              🟢 Adjectivul
-            </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'verb' ? 'active' : ''}" data-topic="verb" style="border-color: var(--gen-feminin);">
-              🔴 Verbul
-            </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'pronume' ? 'active' : ''}" data-topic="pronume" style="border-color: var(--gold-bell);">
-              🟡 Pronumele
-            </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'numeral' ? 'active' : ''}" data-topic="numeral" style="border-color: #7A4988;">
-              🟣 Numeralul
-            </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'propozitie' ? 'active' : ''}" data-topic="propozitie" style="border-color: var(--walnut);">
-              🧭 Propoziția
+          <!-- 3 Streamlined Top Mode Tabs -->
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="grammar-tab-btn ${this.currentTopic !== 'detector' && this.currentTopic !== 'plan_agentic' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--walnut); font-weight: 800;">
+              🎨 Părți de vorbire
             </button>
             <button class="grammar-tab-btn ${this.currentTopic === 'detector' ? 'active' : ''}" data-topic="detector" style="border-color: var(--gold-bell); font-weight: 800;">
-              🔬 Detectorul de Cuvinte
+              🔬 Detectorul de cuvinte
             </button>
-            <button class="grammar-tab-btn ${this.currentTopic === 'plan_agentic' ? 'active' : ''}" data-topic="plan_agentic" style="border-color: var(--linen-dark); font-size: 12px; opacity: 0.85;">
-              🗓️ Planul Agentic (1 An · 10 Min/Zi)
+            <button class="grammar-tab-btn ${this.currentTopic === 'plan_agentic' ? 'active' : ''}" data-topic="plan_agentic" style="border-color: var(--linen-dark); font-weight: 700;">
+              🗓️ Planul de 1 an (10 min/zi)
             </button>
           </div>
+
+          ${
+            this.currentTopic !== 'detector' && this.currentTopic !== 'plan_agentic'
+              ? `
+          <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; flex-wrap: wrap;">
+            <button class="grammar-tab-btn ${this.currentTopic === 'substantiv' ? 'active' : ''}" data-topic="substantiv" style="border-color: var(--gen-masculin);">🔵 Substantivul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'adjectiv' ? 'active' : ''}" data-topic="adjectiv" style="border-color: var(--gen-neutru);">🟢 Adjectivul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'verb' ? 'active' : ''}" data-topic="verb" style="border-color: var(--gen-feminin);">🔴 Verbul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'pronume' ? 'active' : ''}" data-topic="pronume" style="border-color: var(--gold-bell);">🟡 Pronumele</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'numeral' ? 'active' : ''}" data-topic="numeral" style="border-color: #7A4988;">🟣 Numeralul</button>
+            <button class="grammar-tab-btn ${this.currentTopic === 'propozitie' ? 'active' : ''}" data-topic="propozitie" style="border-color: var(--walnut);">🧭 Propoziția</button>
+          </div>
+          `
+              : ''
+          }
 
           <!-- Main Body Content -->
           <div id="grammarContentRoot">

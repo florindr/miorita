@@ -233,15 +233,15 @@ export class FantanaPosesivelorStation {
       <section class="station-card">
         <div class="round-complete-stage">
           <div class="round-complete-icon">🪣 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>Bravo, <strong>${childName}</strong>! Ai scos toate cele ${POSSESSIVE_ITEMS.length} găleți din Fântâna cu Al-A-Ai-Ale!</p>
           <div class="round-stats-box">
-            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Scor rundă</span><span class="round-stat-val">${this.score} ⭐</span></div>
             <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
           </div>
           <div class="round-actions-row">
-            <button id="btnNextRound" class="btn-round-next">🪣 Rond Nou (${POSSESSIVE_ITEMS.length} Găleți) ➔</button>
-            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+            <button id="btnNextRound" class="btn-round-next">🪣 Rundă nouă (${POSSESSIVE_ITEMS.length} Găleți) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia runda</button>
           </div>
         </div>
       </section>

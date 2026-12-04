@@ -29,15 +29,15 @@ export class StanaMioriteiStation {
               🧵 Covorul lui ${escapeHtml(childName)}
             </h2>
             <p style="font-size: 13px; color: #7C6A58; margin: 2px 0 0 0;">
-              Fiecare pepită învățată adaugă fire și motive tradiționale în covorul tău!
+              Fiecare lecție învățată adaugă fire și motive tradiționale în covorul tău!
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="background: var(--linen-card); border: 1px solid var(--linen-dark); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: var(--walnut);">
-              🌟 Pepite: ${spiral.masteredNuggets.length} / ${CUMULATIVE_NUGGET_LADDER.length}
+              🌟 Lecții: ${spiral.masteredNuggets.length} / ${CUMULATIVE_NUGGET_LADDER.length}
             </span>
             <span style="background: #FFFDF0; border: 1.5px solid var(--gold-bell); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: #8A5A00;">
-              🔔 ${this.totalStitches} ochiuri
+              🧵 ${this.totalStitches} cusături
             </span>
           </div>
         </div>
@@ -102,7 +102,7 @@ export class StanaMioriteiStation {
                     ${motif.nameRo}
                   </div>
                   <div style="font-size: 11px; color: #6E6259; line-height: 1.3;">
-                    ${isUnlocked ? motif.description : `La ${(idx + 1) * 20} ochiuri`}
+                    ${isUnlocked ? motif.description : `La ${(idx + 1) * 20} cusături`}
                   </div>
                 </div>
               `;
@@ -128,7 +128,7 @@ export class StanaMioriteiStation {
                     ${b.title}
                   </div>
                   <div style="font-size: 11px; color: #6E6259;">
-                    ${isEarned ? b.desc : `La ${b.requiredStitches} ochiuri`}
+                    ${isEarned ? b.desc : `La ${b.requiredStitches} cusături`}
                   </div>
                 </div>
               `;
@@ -172,5 +172,5 @@ export const FOLK_BADGES: FolkBadge[] = [
   { id: 'vanator', icon: '🦅', title: 'Vânătorul Iscusit', desc: 'Englezisme vânate și înlocuite', requiredStitches: 40 },
   { id: 'podar', icon: '🪵', title: 'Meșterul Podului', desc: 'Stăpânirea formelor „casa bunicii”', requiredStitches: 60 },
   { id: 'clitic', icon: '⛰️', title: 'Ecoul Carpaților', desc: 'Dublarea pronumelor cu «pe»', requiredStitches: 80 },
-  { id: 'boier', icon: '👑', title: 'Boierul Vorbelor Curate', desc: 'Peste 100 de ochiuri de lăvicer', requiredStitches: 100  },
+  { id: 'boier', icon: '👑', title: 'Meșterul vorbelor curate', desc: 'Peste 100 de cusături pe covor', requiredStitches: 100  },
 ];

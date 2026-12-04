@@ -9,18 +9,23 @@ export class FamilyModal {
   private onClose: () => void;
   private onProfileChanged: (profile: ChildProfile) => void;
   private onLogout?: () => void;
+  private onOpenCaiet?: () => void;
+  private onOpenYearPlan?: () => void;
   private activeTab: 'kids' | 'parent' = 'kids';
 
   constructor(
     container: HTMLElement,
     onClose: () => void,
     onProfileChanged: (profile: ChildProfile) => void,
-    onLogout?: () => void
+    onLogout?: () => void,
+    options?: { onOpenCaiet?: () => void; onOpenYearPlan?: () => void }
   ) {
     this.container = container;
     this.onClose = onClose;
     this.onProfileChanged = onProfileChanged;
     this.onLogout = onLogout;
+    this.onOpenCaiet = options?.onOpenCaiet;
+    this.onOpenYearPlan = options?.onOpenYearPlan;
   }
 
   render() {
@@ -38,7 +43,7 @@ export class FamilyModal {
                 🏡 ${escapeHtml(state.family.name || 'Familia Ta')}
               </span>
               <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 2px 0 0;">
-                Profiluri Copii & Părinte
+                Familia noastră
               </h2>
             </div>
             <button id="btnCloseFamilyModal" style="background: var(--linen-card); border: 2px solid var(--walnut); border-radius: 50%; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 18px; cursor: pointer; color: var(--walnut); font-weight: bold;">✕</button>
@@ -50,7 +55,7 @@ export class FamilyModal {
               🧒 Cine se joacă? (${state.profiles.length} ${state.profiles.length === 1 ? 'copil' : 'copii'})
             </button>
             <button id="tabParentBtn" style="flex: 1; padding: 10px; border-radius: 8px; border: 2px solid ${this.activeTab === 'parent' ? 'var(--walnut)' : 'transparent'}; background: ${this.activeTab === 'parent' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'parent' ? '#FFF' : 'var(--walnut)'}; font-weight: bold; cursor: pointer; font-size: 14px;">
-              🛡️ Zona Părinților ${state.isParentUnlocked ? '🔓' : '🔒'}
+              🛡️ Părinți ${state.isParentUnlocked ? '🔓' : '🔒'}
             </button>
           </div>
 
@@ -170,6 +175,15 @@ export class FamilyModal {
           </div>
         </div>
 
+        ${
+          this.onOpenCaiet || this.onOpenYearPlan
+            ? `<div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          ${this.onOpenCaiet ? `<button id="btnParentOpenCaiet" style="flex: 1; min-width: 200px; background: var(--walnut); color: #FFF; border: none; border-radius: 10px; min-height: 48px; padding: 12px 16px; font-weight: 800; font-size: 14px; cursor: pointer;">📓 Deschide Caietul Părintelui</button>` : ''}
+          ${this.onOpenYearPlan ? `<button id="btnParentOpenPlan" style="flex: 1; min-width: 200px; background: #FFF; color: var(--walnut); border: 2px solid var(--walnut); border-radius: 10px; min-height: 48px; padding: 12px 16px; font-weight: 800; font-size: 14px; cursor: pointer;">🗓️ Planul de 1 an (96 lecții)</button>` : ''}
+        </div>`
+            : ''
+        }
+
         <!-- Add Child Profile Section -->
         <div style="background: #FFF; border: 2px solid var(--walnut-light); border-radius: var(--radius-md); padding: 18px;">
           <h3 style="font-family: var(--font-serif); font-size: 16px; color: var(--walnut); margin-bottom: 12px;">
@@ -270,6 +284,18 @@ export class FamilyModal {
     });
 
     // Parent Mode: Lock
+    this.container.querySelector('#btnParentOpenCaiet')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.close();
+      this.onOpenCaiet?.();
+    });
+
+    this.container.querySelector('#btnParentOpenPlan')?.addEventListener('click', () => {
+      sound.playWoodenTap();
+      this.close();
+      this.onOpenYearPlan?.();
+    });
+
     this.container.querySelector('#btnLockParent')?.addEventListener('click', () => {
       sound.playWoodenTap();
       FamilyAuth.lockParent();

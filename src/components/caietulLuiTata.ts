@@ -90,10 +90,10 @@ export class CaietulLuiTataModal {
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">
-                📓 Caietul lui Tata & Controlul Planului
+                📓 Caietul Părintelui
               </h2>
               <p style="font-size: 12px; color: #7C6A58; margin: 2px 0 0 0;">
-                Pepita activă pentru ${escapeHtml(FamilyAuth.getActiveProfile().name || 'copil')}: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
+                Lecția activă pentru ${escapeHtml(FamilyAuth.getActiveProfile().name || 'copil')}: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
               </p>
             </div>
             <button id="btnCloseCaiet" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 50%; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 18px; cursor: pointer;">✕</button>
@@ -102,10 +102,10 @@ export class CaietulLuiTataModal {
           <!-- Parent Tabs -->
           <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 10px;">
             <button type="button" class="caiet-tab-btn" data-caiet-tab="jurnal" style="background: ${this.activeTab === 'jurnal' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'jurnal' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
-              ✏️ Jurnal de Greșeli & Recast (${entries.length})
+              ✏️ Ce mai exersăm (${entries.length})
             </button>
             <button type="button" class="caiet-tab-btn" data-caiet-tab="plan" style="background: ${this.activeTab === 'plan' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'plan' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
-              🧭 Cele 10 Pepite & Planul de 1 An
+              🧭 Cele 10 lecții & Planul de 1 an
             </button>
           </div>
 
@@ -115,8 +115,8 @@ export class CaietulLuiTataModal {
             <div style="display: flex; flex-direction: column; gap: 14px;">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px;">
                 <div>
-                  <strong style="font-size: 14px; color: var(--walnut);">Progresul Cumulativ pe Pepite (${spiral.masteredNuggets.length} / 10 stăpânite)</strong>
-                  <div style="font-size: 12px; color: #6E6259;">Alege orice pepită de mai jos pentru a o seta ca lecție curentă pentru ${activeChildName}:</div>
+                  <strong style="font-size: 14px; color: var(--walnut);">Progresul pe lecții (${spiral.masteredNuggets.length} / 10 stăpânite)</strong>
+                  <div style="font-size: 12px; color: #6E6259;">Alege orice lecție de mai jos pentru a o seta ca lecție curentă pentru ${activeChildName}:</div>
                 </div>
                 ${
                   this.options?.onOpenFullSyllabus
@@ -155,7 +155,7 @@ export class CaietulLuiTataModal {
                         data-nugget-idx="${n.nuggetIndex}"
                         style="background: ${isCurrent ? 'var(--gold-bell)' : 'var(--walnut)'}; color: #FFF; border: none; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 12px; font-weight: 800; cursor: pointer;"
                       >
-                        ${isCurrent ? 'Pepita Activă' : 'Activează ➔'}
+                        ${isCurrent ? 'Lecția activă' : 'Activează ➔'}
                       </button>
                     </div>
                   `;
@@ -179,7 +179,7 @@ export class CaietulLuiTataModal {
                   <span style="font-weight: 700; color: #1E5B99;">„${escapeHtml(latestSession.parolaDeCina)}”</span>
                 </div>
               `
-                  : `<div style="font-size: 12px; color: #6E6259; margin-top: 4px;">Greșelile prinse de Miorița și cele adăugate de tine apar mai jos și sunt prioritizate automat în pepite.</div>`
+                  : `<div style="font-size: 12px; color: #6E6259; margin-top: 4px;">Greșelile prinse de Miorița și cele adăugate de tine apar mai jos și sunt prioritizate automat în lecții.</div>`
               }
             </div>
 

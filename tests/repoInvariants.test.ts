@@ -205,4 +205,27 @@ describe('Repo-Wide Bug-Class Invariants', () => {
     }
     assert.deepEqual(missingArt, []);
   });
+
+  test('Class 10 (Romanian UI Clarity): zero jargon or clunky calques in visible UI copy', () => {
+    const uiFiles = [
+      ...listFiles(path.join(ROOT, 'src', 'components'), ['.ts']),
+      ...listFiles(path.join(ROOT, 'src', 'stations'), ['.ts']),
+      path.join(ROOT, 'src', 'main.ts'),
+      path.join(ROOT, 'src', 'storage', 'grammarProficiencyStore.ts'),
+    ];
+    const awkward = /(Pepit[aăe]|Planul Agentic|Miorița AI|Configurează Copilul|Rond Încheiat|Scor Rond|Rond Nou|Reia Acest Rond|Ochiuri:|& Recast)/i;
+    const violations: string[] = [];
+    for (const file of uiFiles) {
+      const rel = path.relative(ROOT, file);
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
+        if (awkward.test(line)) {
+          violations.push(`${rel}:${idx + 1}: ${trimmed.slice(0, 100)}`);
+        }
+      });
+    }
+    assert.deepEqual(violations, []);
+  });
 });

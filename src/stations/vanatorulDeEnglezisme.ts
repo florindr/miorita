@@ -222,7 +222,7 @@ export class VanatorulDeEnglezismeStation {
 
           <div class="round-actions-row">
             <button id="btnNextRound" class="btn-round-next">
-              🦅 Rond Nou (Alte 5 Englezisme) ➔
+              🦅 Rundă nouă (Alte 5 Englezisme) ➔
             </button>
             <button id="btnReplayRound" class="btn-round-replay">
               🔄 Reia Această Vânătoare
