@@ -293,7 +293,8 @@ describe('P2 Polish — Tablet Ergonomics, Fonts, SW Precaching & Repo Hygiene',
 
   it('precaches hashed build assets via dist/precache-manifest.json and sw.js v5', () => {
     const sw = fs.readFileSync(path.join(repoRoot, 'public/sw.js'), 'utf-8');
-    assert.ok(sw.includes("miorita-cache-v5"), 'SW cache version must be bumped to v5');
+    assert.ok(/miorita-cache-v([6-9]|\d{2,})/.test(sw), 'SW cache version must be bumped to >= v6');
+    assert.ok(sw.includes("event.request.mode === 'navigate'"), 'SW must use network-first for HTML navigations');
     assert.ok(sw.includes('/precache-manifest.json'), 'SW install must fetch /precache-manifest.json');
 
     const manifestPath = path.join(repoRoot, 'dist/precache-manifest.json');
