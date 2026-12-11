@@ -10,12 +10,18 @@ import type {
   GrammarRoleType,
 } from '../storage/grammarProficiencyStore';
 
-export const GEMINI_MODELS = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
-];
-export const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+import {
+  DEFAULT_GEMINI_MODELS,
+  GEMINI_API_BASE,
+  callGeminiJson,
+} from '@atelier/kids-learning-core/ai';
+import {
+  ROMANIAN_LEADING_PRAISE_REGEX,
+  cleanCompanionText,
+} from '@atelier/kids-learning-core/companion';
+
+export const GEMINI_MODELS = [...DEFAULT_GEMINI_MODELS];
+export const GEMINI_API_URL = GEMINI_API_BASE;
 
 export interface TutorChatMessage {
   role: 'miorita' | 'tudor';
@@ -172,45 +178,19 @@ MESAJUL / CEREREA ELEVULUI (${childName}):
 Construiește acum o lecție conversațională interactivă adaptată nivelului "${profTier}" (cu explicație caldă, formulă secretă, punte cu engleza, o propoziție complet analizată pe culori în "colorCodedWords" cu minimum 4 cuvinte/grupuri și o întrebare scurtă de verificare în "testerQuestion")!
 `.trim();
 
-    const requestBody = {
-      system_instruction: {
-        parts: [{ text: systemPrompt }],
-      },
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: userPrompt }],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.45,
-        topP: 0.9,
-        response_mime_type: 'application/json',
-      },
-    };
-
-    let lastError = '';
-    for (const model of GEMINI_MODELS) {
-      try {
-        const response = await fetch(`${GEMINI_API_URL}/${model}:generateContent`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-          },
-          body: JSON.stringify(requestBody),
-        });
-
-        if (!response.ok) {
-          lastError = `${model} (${response.status}): ${await response.text()}`;
-          continue;
-        }
-
-        const geminiJson: any = await response.json();
-        const rawText = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) continue;
-
-        const parsed = JSON.parse(rawText);
+    const aiResult = await callGeminiJson<Record<string, any>>({
+      apiKey,
+      systemInstruction: systemPrompt,
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      models: GEMINI_MODELS,
+      temperature: 0.45,
+      topP: 0.9,
+    });
+    if (!aiResult.ok) {
+      return { status: aiResult.status === 503 ? 503 : 502, body: { error: aiResult.error } };
+    }
+    const parsed = aiResult.data;
+    const model = aiResult.model;
         const normalizedWidget = this.ensureValidWidget(parsed.activeWidget, req.focusCategory, req.themeLabelRo);
         const generatedLesson = this.normalizeGrammarLesson(parsed, pillarId, profTier);
 
@@ -266,16 +246,7 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
           modelUsed: model,
         };
 
-        return { status: 200, body };
-      } catch (err: any) {
-        lastError = `${model} error: ${err?.message}`;
-      }
-    }
-
-    return {
-      status: 502,
-      body: { error: `All Gemini models failed: ${lastError}` },
-    };
+    return { status: 200, body };
   }
 
   private static ensureValidWidget(
@@ -396,20 +367,9 @@ Construiește acum o lecție conversațională interactivă adaptată nivelului 
   }
 
   private static cleanMarkdownAndPraise(text: string, stripLeadingPraise = false): string {
-    let cleaned = String(text || '')
-      .replace(/\*\*([^*]+)\*\*/g, '„$1”')
-      .replace(/\*([^*]+)\*/g, '„$1”')
-      .trim();
-
-    if (stripLeadingPraise) {
-      cleaned = cleaned
-        .replace(
-          /^(bravo[^.!?:]*[.!?:]\s*|excelent[^.!?:]*[.!?:]\s*|super[^.!?:]*[.!?:]\s*|corect[^.!?:]*[.!?:]\s*|minunat[^.!?:]*[.!?:]\s*|exact[^.!?:]*[.!?:]\s*|foarte bine[^.!?:]*[.!?:]\s*)+/i,
-          ''
-        )
-        .trim();
-    }
-    return cleaned;
+    return cleanCompanionText(text, {
+      ...(stripLeadingPraise ? { stripLeadingPraiseRegex: ROMANIAN_LEADING_PRAISE_REGEX } : {}),
+    });
   }
 
   private static normalizeGrammarLesson(

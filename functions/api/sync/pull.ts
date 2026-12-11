@@ -1,4 +1,5 @@
-// functions/api/sync/pull.ts — Cloudflare Pages Function: Authenticated Delta Pull from D1
+// functions/api/sync/pull.ts — Authenticated Delta Pull via @atelier/kids-learning-core/edge
+import { handleD1SyncPull } from '@atelier/kids-learning-core/edge';
 import {
   Env,
   assertProfileOwnership,
@@ -29,7 +30,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const profileId = String(body.profileId || body.userId || auth.session.activeProfileId || '').trim();
     const app = String(body.app || 'miorita').slice(0, 32);
     const domainVersions = body.domainVersions || {};
-    const now = Date.now();
 
     if (!profileId) {
       return jsonResponse({ success: false, error: 'profileId is required' }, 400, request, env);
@@ -45,37 +45,16 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return jsonResponse({ success: false, error: 'Forbidden profile access' }, 403, request, env);
     }
 
-    const { results } = await db
-      .prepare(`
-        SELECT domain, version, payload_json, client_updated_at
-        FROM profile_sync_deltas
-        WHERE family_id = ? AND profile_id = ? AND app = ?
-      `)
-      .bind(familyId, profileId, app)
-      .all<any>();
-
-    const deltas: Array<{
-      domain: string;
-      version: number;
-      payload: Record<string, any>;
-      clientUpdatedAt: number;
-    }> = [];
-
-    for (const row of results || []) {
-      const clientVer = Number(domainVersions[row.domain] || 0);
-      if (row.version > clientVer) {
-        deltas.push({
-          domain: row.domain,
-          version: row.version,
-          payload: JSON.parse(row.payload_json || '{}'),
-          clientUpdatedAt: row.client_updated_at,
-        });
-      }
-    }
-
-    return jsonResponse({ success: true, deltas, serverTimestamp: now }, 200, request, env);
-  } catch (err: any) {
-    return jsonResponse({ success: false, error: err?.message || 'Sync pull failed' }, 500, request, env);
+    const result = await handleD1SyncPull(db, { familyId, profileId, app, domainVersions });
+    return jsonResponse(
+      { success: true, deltas: result.deltas, serverTimestamp: result.serverTimestamp },
+      200,
+      request,
+      env
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Sync pull failed';
+    return jsonResponse({ success: false, error: message }, 500, request, env);
   }
 }
 

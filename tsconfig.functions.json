@@ -11,7 +11,18 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@atelier/kids-learning-core": [
+        "../kids-learning-core/src/index.ts",
+        "./packages/kids-learning-core/src/index.ts"
+      ],
+      "@atelier/kids-learning-core/*": [
+        "../kids-learning-core/src/*.ts",
+        "./packages/kids-learning-core/src/*.ts"
+      ]
+    }
   },
   "include": ["functions/**/*.ts", "src/ai/mioritaTutorProxy.ts", "src/storage/grammarProficiencyStore.ts", "src/components/tutorWidgets/widgetTypes.ts"]
 }

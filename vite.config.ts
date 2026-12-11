@@ -2,7 +2,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
-import { MioritaTutorProxy } from './src/ai/mioritaTutorProxy';
 
 function getGeminiApiKey(): string {
   if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
@@ -50,6 +49,7 @@ function mioritaServerPlugin(): Plugin {
           try {
             const payload = JSON.parse(body || '{}');
             const apiKey = getGeminiApiKey();
+            const { MioritaTutorProxy } = await server.ssrLoadModule('/src/ai/mioritaTutorProxy.ts');
             const result = await MioritaTutorProxy.handleChatTurn(payload, apiKey);
             res.statusCode = result.status;
             res.setHeader('Content-Type', 'application/json');
@@ -134,7 +134,16 @@ function mioritaServerPlugin(): Plugin {
   };
 }
 
+const sharedCoreSrc = fs.existsSync(resolve(__dirname, '../kids-learning-core/src'))
+  ? resolve(__dirname, '../kids-learning-core/src')
+  : resolve(__dirname, 'packages/kids-learning-core/src');
+
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@atelier/kids-learning-core': sharedCoreSrc,
+    },
+  },
   plugins: [mioritaServerPlugin()],
   build: {
     rollupOptions: {

@@ -1,13 +1,2 @@
-// src/utils/html.ts — Safe HTML & attribute escaping utility for untrusted strings
-
-const HTML_ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] || ch);
-}
+// src/utils/html.ts — Safe HTML & attribute escaping utility delegated to @atelier/kids-learning-core
+export { escapeHtml, escapeAttr } from '@atelier/kids-learning-core/client';

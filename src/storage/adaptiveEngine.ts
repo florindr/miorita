@@ -1,6 +1,6 @@
 // src/storage/adaptiveEngine.ts — Multi-Domain Dynamic Difficulty Adjustment (DDA) Engine
-// Safe for kids under 13: automatic, gentle, non-punitive promotion & assistance.
-// Scoped per active child profile and domain (e.g. 'genuri', 'articole', 'numere').
+// Delegated to @atelier/kids-learning-core/pedagogy
+import { stepAdaptiveDifficulty } from '@atelier/kids-learning-core/pedagogy';
 
 export type WordDifficulty = 1 | 2 | 3;
 
@@ -100,19 +100,15 @@ export class AdaptiveEngine {
     return `miorita_adaptive_${profileId || 'default'}_${domain}`;
   }
 
-  /** Retrieve the current mastery profile for a child and domain */
   static getMastery(profileId: string, domain: string): DomainMastery {
     const key = this.getKey(profileId, domain);
     try {
       const saved = AdaptiveStorage.getItem(key);
-      if (saved) {
-        return JSON.parse(saved);
-      }
+      if (saved) return JSON.parse(saved);
     } catch {
       // fallback
     }
-
-    const initial: DomainMastery = {
+    return {
       profileId: profileId || 'default',
       domain,
       currentLevel: 1,
@@ -123,84 +119,62 @@ export class AdaptiveEngine {
       recentHistory: [],
       lastUpdated: Date.now(),
     };
-
-    return initial;
   }
 
-  /** Save mastery record to local storage */
   private static saveMastery(record: DomainMastery): void {
-    const key = this.getKey(record.profileId, record.domain);
     try {
-      AdaptiveStorage.setItem(key, JSON.stringify(record));
+      AdaptiveStorage.setItem(this.getKey(record.profileId, record.domain), JSON.stringify(record));
     } catch {
-      // storage quota or SSR safe
+      // storage quota safe
     }
   }
 
-  /**
-   * Record a child's attempt and automatically adjust difficulty:
-   * - 3 consecutive correct -> promote to next level (max level 3)
-   * - 2 consecutive errors on level 2 or 3 -> gently ease down one level to restore confidence
-   */
   static recordAttempt(
     profileId: string,
     domain: string,
     isCorrect: boolean
   ): AdaptiveAttemptResult {
     const record = this.getMastery(profileId, domain);
+    const trailingErrors = record.recentHistory.length > 0 && record.recentHistory[record.recentHistory.length - 1] === false ? 1 : 0;
 
     record.totalAttempts++;
+    if (isCorrect) record.totalCorrect++;
     record.lastUpdated = Date.now();
     record.recentHistory.push(isCorrect);
-    if (record.recentHistory.length > 10) {
-      record.recentHistory.shift();
-    }
+    if (record.recentHistory.length > 10) record.recentHistory.shift();
 
-    let promoted = false;
-    let demoted = false;
+    const rawStreak = isCorrect ? record.streak + 1 : 0;
+    if (rawStreak > record.highestStreak) record.highestStreak = rawStreak;
 
-    if (isCorrect) {
-      record.totalCorrect++;
-      record.streak++;
-      if (record.streak > record.highestStreak) {
-        record.highestStreak = record.streak;
-      }
+    const stepped = stepAdaptiveDifficulty(
+      {
+        currentTier: record.currentLevel,
+        minTier: 1,
+        maxTier: 3,
+        consecutiveCorrect: record.streak,
+        consecutiveErrors: trailingErrors,
+        promoteAfterCorrect: 3,
+        easeDownAfterErrors: 2,
+      },
+      isCorrect
+    );
 
-      // 3 consecutive correct answers -> Promote!
-      if (record.streak >= 3 && record.currentLevel < 3) {
-        record.currentLevel = (record.currentLevel + 1) as WordDifficulty;
-        record.streak = 0; // Reset streak for the new challenge level
-        promoted = true;
-      }
-    } else {
-      record.streak = 0;
-
-      // Check for 2 consecutive errors in recent history
-      const recent = record.recentHistory.slice(-2);
-      if (recent.length === 2 && recent[0] === false && recent[1] === false) {
-        if (record.currentLevel > 1) {
-          record.currentLevel = (record.currentLevel - 1) as WordDifficulty;
-          demoted = true;
-        }
-      }
-    }
-
+    record.currentLevel = stepped.nextTier as WordDifficulty;
+    record.streak = stepped.consecutiveCorrect;
     this.saveMastery(record);
 
-    const masteryPercentage = record.totalAttempts > 0
-      ? Math.round((record.totalCorrect / record.totalAttempts) * 100)
-      : 0;
+    const masteryPercentage =
+      record.totalAttempts > 0 ? Math.round((record.totalCorrect / record.totalAttempts) * 100) : 0;
 
     return {
-      promoted,
-      demoted,
+      promoted: stepped.promoted,
+      demoted: stepped.easedDown,
       currentLevel: record.currentLevel,
       streak: record.streak,
       masteryPercentage,
     };
   }
 
-  /** Manually set difficulty level (e.g. from UI selector) */
   static setLevel(profileId: string, domain: string, level: WordDifficulty): void {
     const record = this.getMastery(profileId, domain);
     record.currentLevel = level;
@@ -208,11 +182,9 @@ export class AdaptiveEngine {
     this.saveMastery(record);
   }
 
-  /** Reset domain progress */
   static reset(profileId: string, domain: string): void {
-    const key = this.getKey(profileId, domain);
     try {
-      AdaptiveStorage.removeItem(key);
+      AdaptiveStorage.removeItem(this.getKey(profileId, domain));
     } catch {
       // fallback
     }
