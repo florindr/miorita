@@ -17,6 +17,7 @@ export interface SidebarItem {
 export const SIDEBAR_ITEMS: SidebarItem[] = [
   // Primary Calm Rooms (Top core views)
   { id: 'tutore_agentic', label: 'Lecția de azi', icon: folkIcon('lamb', 20), color: 'var(--gold-bell)', group: 'main' },
+  { id: 'evaluare_cefr', label: 'Nivelul meu (CEFR)', badge: 'A1–B1', icon: folkIcon('compass', 20), color: 'var(--gen-masculin)', group: 'main' },
   { id: 'map', label: 'Harta satului', icon: folkIcon('map', 20), group: 'main' },
   { id: 'scoala', label: 'Cartea gramaticii', icon: folkIcon('book', 20), color: 'var(--walnut)', group: 'main' },
   { id: 'stana', label: 'Covorul meu', icon: folkIcon('loom', 20), group: 'main' },

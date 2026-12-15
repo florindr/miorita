@@ -15,6 +15,7 @@ import { AtelierulDeCuloriStation } from './stations/atelierulDeCulori';
 import { AntrenamentulZileiStation } from './stations/antrenamentulZilei';
 import { StanaMioriteiStation } from './stations/stanaMioritei';
 import { TutoreAgenticStation } from './stations/tutoreAgentic';
+import { CefrAssessorView } from './components/cefrAssessorView';
 import { TutorProgressManager } from './storage/tutorProgress';
 import { CaietulLuiTataModal } from './components/caietulLuiTata';
 import { CasaGramaticiiModal } from './components/casaGramaticii';
@@ -335,9 +336,10 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
   refreshHeaderCampfireAndScore();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Hide the top MioritaHud banner on self-contained views (Învățăm, Cartea Culorilor, Hartă, Covor, Antrenament Rapid)
+  // Hide the top MioritaHud banner on self-contained views (Învățăm, Nivelul CEFR, Cartea Culorilor, Hartă, Covor, Antrenament Rapid)
   hudRoot.style.display =
     station === 'tutore_agentic' ||
+    station === 'evaluare_cefr' ||
     station === 'scoala' ||
     station === 'map' ||
     station === 'stana' ||
@@ -347,6 +349,16 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
 
   if (station === 'map') {
     renderMapOverview();
+  } else if (station === 'evaluare_cefr') {
+    activeStationInstance = new CefrAssessorView(stationRoot, {
+      onGoToPractice: () => {
+        refreshHeaderCampfireAndScore();
+        loadStation('tutore_agentic');
+      },
+      onStateUpdated: () => {
+        refreshHeaderCampfireAndScore();
+      },
+    });
   } else if (station === 'tutore_agentic') {
     activeStationInstance = new TutoreAgenticStation(
       stationRoot,

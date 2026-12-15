@@ -12,6 +12,12 @@ import {
   type PocExercise,
   type PocPracticePack,
 } from '../content/pocPracticeEngine';
+import {
+  CEFR_BAND_NUMERIC,
+  evaluateProductionDeterministically,
+  type CefrBand,
+  type ProductionRubricEvaluation,
+} from '../content/cefrAssessorEngine';
 import type {
   ColorCodedWordToken,
   ConversationalGrammarLesson,
@@ -697,5 +703,149 @@ ${avoidList ? `Do NOT reuse any of these sentences: ${avoidList}` : ''}
     };
 
     return { status: 200, body: pack };
+  }
+
+  /**
+   * v0.5 CEFR Youth B1 Active Production Rubric Evaluator:
+   * Evaluates 2 short open Romanian responses against official CEFR-YL (ages 7–10)
+   * A1+ / A2 / A2+ / B1 / B1+ descriptors (clause linking, tense control, natural idioms vs English calques).
+   */
+  static async assessCefrProduction(
+    req: {
+      childName?: string;
+      submissions: Array<{
+        promptId: string;
+        promptRo: string;
+        responseRo: string;
+        expectedMarkers?: ('past' | 'future' | 'reason')[];
+      }>;
+    },
+    apiKey: string = typeof process !== 'undefined' && process.env
+      ? process.env['GEMINI_API_KEY'] || process.env['GOOGLE_API_KEY'] || ''
+      : ''
+  ): Promise<{
+    status: number;
+    body: { evaluations: Array<{ promptId: string; evaluation: ProductionRubricEvaluation }> } | { error: string };
+  }> {
+    const submissions = Array.isArray(req.submissions) ? req.submissions.slice(0, 3) : [];
+    if (submissions.length === 0) {
+      return { status: 400, body: { error: 'No production submissions provided.' } };
+    }
+
+    if (!apiKey) {
+      return {
+        status: 200,
+        body: {
+          evaluations: submissions.map((s) => ({
+            promptId: s.promptId,
+            evaluation: evaluateProductionDeterministically(
+              s.responseRo,
+              s.expectedMarkers || ['reason']
+            ),
+          })),
+        },
+      };
+    }
+
+    const safeChild = String(req.childName || 'Copil').trim().slice(0, 40) || 'Copil';
+    const systemInstruction = `
+You are an accredited CEFR Young Learners (ages 7–10) Romanian heritage language examiner assessing ${safeChild} (age 8, speaks Romanian at home in the UK, English-dominant at school).
+
+Score each response HONESTLY and CONSTRUCTIVELY on the 5-band scale: "A1+", "A2", "A2+", "B1", or "B1+".
+CEFR-YL RUBRIC FOR HERITAGE ROMANIAN:
+- "A1+": Isolated words or <4-word fragment, or major breakdown in basic sentence structure.
+- "A2": Complete simple sentence(s) conveying everyday meaning, but relies on single clause or has noticeable English-interference calques (e.g. "sunt 8 ani", "casa la...", missing "să", missing "pe").
+- "A2+": Clear 1–2 sentence communication with good vocabulary, minor morphological slip or missing B1 connectors/tense contrast.
+- "B1": Confirmed independent young speaker! Connects clauses naturally (using connectors like "pentru că", "fiindcă", "ca să", "dar", "când", "dacă"), switches tenses accurately when asked (past "am..." + future "o să..."), and avoids major English calques. (Minor missing diacritics from typing/voice dictation MUST NOT lower a B1 grammatical structure!)
+- "B1+": Rich, idiomatic multi-clause Romanian with accurate clitics, agreements, and natural phrasing.
+
+Return STRICT JSON:
+{
+  "evaluations": [
+    {
+      "promptId": "...",
+      "band": "A1+" | "A2" | "A2+" | "B1" | "B1+",
+      "feedbackRo": "1-2 warm, honest sentences in Romanian (proper ș/ț diacritics, no exaggerated praise) noting what worked and 1 tip.",
+      "feedbackEn": "1-2 clear English sentences for parent & child explaining why this response earned this CEFR band.",
+      "strengthsEn": ["Short strength 1", "Short strength 2"],
+      "nextStepEn": "1 concrete next step toward B1 / B1+"
+    }
+  ]
+}
+`.trim();
+
+    const userPrompt = submissions
+      .map(
+        (s, idx) =>
+          `Prompt ${idx + 1} (${s.promptId}): "${s.promptRo}"\nLearner Response: "${normalizeRomanianDiacritics(
+            s.responseRo
+          ).slice(0, 400)}"`
+      )
+      .join('\n\n');
+
+    const aiResult = await callGeminiJson<{ evaluations?: Array<Record<string, any>> }>({
+      apiKey,
+      systemInstruction,
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      models: ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'],
+      temperature: 0.25,
+      topP: 0.85,
+      timeoutMs: 20_000,
+    });
+
+    if (!aiResult.ok || !Array.isArray(aiResult.data?.evaluations)) {
+      return {
+        status: 200,
+        body: {
+          evaluations: submissions.map((s) => ({
+            promptId: s.promptId,
+            evaluation: evaluateProductionDeterministically(
+              s.responseRo,
+              s.expectedMarkers || ['reason']
+            ),
+          })),
+        },
+      };
+    }
+
+    const validBands: CefrBand[] = ['A1+', 'A2', 'A2+', 'B1', 'B1+'];
+    const evaluations = submissions.map((s, idx) => {
+      const matched =
+        aiResult.data.evaluations?.find((e) => e.promptId === s.promptId) ||
+        aiResult.data.evaluations?.[idx];
+      if (!matched) {
+        return {
+          promptId: s.promptId,
+          evaluation: evaluateProductionDeterministically(
+            s.responseRo,
+            s.expectedMarkers || ['reason']
+          ),
+        };
+      }
+      const rawBand = String(matched['band'] || 'A2') as CefrBand;
+      const band: CefrBand = validBands.includes(rawBand) ? rawBand : 'A2';
+      return {
+        promptId: s.promptId,
+        evaluation: {
+          band,
+          numericScore: CEFR_BAND_NUMERIC[band],
+          feedbackRo: normalizeRomanianDiacritics(
+            matched['feedbackRo'] || 'Răspunsul tău transmite clar ideea în limba română.'
+          ),
+          feedbackEn: normalizeRomanianDiacritics(
+            matched['feedbackEn'] || `Assessed at CEFR ${band} based on clause structure and accuracy.`
+          ),
+          strengthsEn: Array.isArray(matched['strengthsEn'])
+            ? matched['strengthsEn'].slice(0, 3).map((x: unknown) => normalizeRomanianDiacritics(String(x)))
+            : ['Clear communicative intent'],
+          nextStepEn: normalizeRomanianDiacritics(
+            matched['nextStepEn'] || 'Continue linking ideas with "pentru că" and "ca să".'
+          ),
+          source: 'gemini' as const,
+        },
+      };
+    });
+
+    return { status: 200, body: { evaluations } };
   }
 }

@@ -127,6 +127,30 @@ function mioritaServerPlugin(): Plugin {
         });
       });
 
+      // 1d. Live CEFR B1 Production Rubric Grader (POST /api/tutor/assess-cefr)
+      server.middlewares.use('/api/tutor/assess-cefr', (req, res, next) => {
+        if (req.method !== 'POST') return next();
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk;
+        });
+        req.on('end', async () => {
+          try {
+            const payload = JSON.parse(body || '{}');
+            const apiKey = getGeminiApiKey();
+            const { MioritaTutorProxy } = await server.ssrLoadModule('/src/ai/mioritaTutorProxy.ts');
+            const result = await MioritaTutorProxy.assessCefrProduction(payload, apiKey);
+            res.statusCode = result.status;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(result.body));
+          } catch (err: any) {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: err?.message || 'Invalid CEFR assessment request' }));
+          }
+        });
+      });
+
       // 2. Live Socratic Agentic Tutor Chat endpoint (POST /api/tutor/chat)
       server.middlewares.use('/api/tutor/chat', (req, res, next) => {
         if (req.method !== 'POST') return next();

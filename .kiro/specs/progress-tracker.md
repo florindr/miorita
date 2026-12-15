@@ -1,6 +1,6 @@
 # Miorița — Progress Tracker (Engineering & 1-Year Learning Horizon)
 
-> **Last Updated**: 2026-12-13 · **Spec Version**: v0.4.0 · **Learner**: Tudor (8, Year 4, ADHD)
+> **Last Updated**: 2026-12-15 · **Spec Version**: v0.5.0 · **Learner**: Tudor (8, Year 4, ADHD · 1-Year Target: CEFR Youth B1)
 > **Canonical State File**: [`content/tutor/tudor-progress.json`](../../content/tutor/tudor-progress.json)
 > **1-Year Curriculum Map**: [`content/tutor/year-plan.json`](../../content/tutor/year-plan.json)
 
@@ -24,6 +24,16 @@
 - [x] **T-14.5** Build client-side **Pre-Fetched Practice Buffer** (`src/storage/practiceBufferStore.ts`) for <100ms instant session launch & background replenishment
 - [x] **T-14.6** Redesign `Lecția de azi` (`src/components/lectiaDeAziPoc.ts` & `src/stations/tutoreAgentic.ts`) into a calm, uncluttered **Bounded 8-Step Flow** (Start Card ➔ Progress Bar `1/8..8/8` ➔ `word_bank` / `multiple_choice` / `spot_the_trap` / `match_pairs` / `concept_tip` with **English subtitles everywhere** ➔ Mistake Replay ➔ Practice Complete celebration)
 - [x] **T-14.7** Update `Caietul lui Tata` 4-tier mastery inspector & add 50-session zero-repeat + lifecycle test suites (`tests/pocPracticeEngine.test.ts`)
+
+---
+
+### v0.5 Dedicated CEFR Youth B1 Assessor & B1 Discourse/Tense Expansion (Phase 15 — 27 pts) — ✅ 100% Complete
+
+- [x] **T-15.1** Add CEFR B1 discourse connectors (*pentru că, ca să, deși, dacă*) and 3-tense (*trecut / prezent / viitor cu „o să”*) exercises into `src/content/unifiedBankAdapter.ts`
+- [x] **T-15.2** Build 4-dimension CAT-adaptive CEFR-YL Assessor Engine (`src/content/cefrAssessorEngine.ts`: `A1+ ➔ B1+`, Conservative B1 Confirmation Rule, deterministic linguistic rubric, & 1-click `PracticeBufferStore` calibration)
+- [x] **T-15.3** Add Gemini CEFR Production Rubric grader (`MioritaTutorProxy.assessCefrProduction`, `POST /api/tutor/assess-cefr`, and Vite dev middleware)
+- [x] **T-15.4** Build dedicated **`Nivelul meu (CEFR)`** view (`src/components/cefrAssessorView.ts` with `🎤` voice dictation, audio stories & 4-Skill Spiky Scorecard), add `compass` SVG icon, wire primary `SidebarNav` item, and show CEFR history in `Caietul Părintelui`
+- [x] **T-15.5** Add `tests/cefrAssessor.test.ts` and deploy `miorita-cache-v8` to Cloudflare Pages
 
 ---
 

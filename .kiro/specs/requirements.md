@@ -1,6 +1,6 @@
 # Miorița — EARS Requirements Specification
 
-> **Version**: 0.4.0 · **Date**: 2026-12-13 · **Status**: ACTIVE (v0.4 Spec — Duolingo-Style Mixed `Lecția de azi`, English Subtitles & On-the-Fly Agentic Content)
+> **Version**: 0.5.0 · **Date**: 2026-12-15 · **Status**: ACTIVE (v0.5 — CEFR Youth B1 Calibration, Discourse/Tense Drills & Dedicated `Nivelul meu (CEFR)` Assessor)
 > **Methodology**: EARS (Easy Approach to Requirements Syntax)
 > **Priority Scheme**: MoSCoW (Must / Should / Could / Won't this release)
 
@@ -110,11 +110,25 @@
 
 | ID | EARS Statement | Priority | Status |
 |---|---|---|---|
-| **FR-NAV-001** | **The system shall** keep **`Lecția de azi`** as the #1 primary destination in `SidebarNav` and default home view, complemented by `Harta satului`, `Cartea gramaticii`, `Covorul meu`, the collapsible `Jocuri (10)` stations, and PIN-gated `Caietul lui Tata`. | Must | ✅ Implemented |
+| **FR-NAV-001** | **The system shall** keep **`Lecția de azi`** as the #1 primary destination in `SidebarNav` and default home view, alongside a dedicated **`Nivelul meu (CEFR)`** (`evaluare_cefr`) primary menu item, `Harta satului`, `Cartea gramaticii`, `Covorul meu`, the collapsible `Jocuri (10)` stations, and PIN-gated `Caietul lui Tata`. | Must | 🔄 Upgrading in v0.5 |
 | **FR-AUD-001** | **The system shall** provide clean Romanian audio playback (`🔊`) for every target sentence in `Lecția de azi` (using studio-recorded clips where exact phrase matches exist and natural `ro-RO` TTS for dynamically generated sentences, never playing mismatched substring clips). | Must | 🔄 Refining for full dynamic sentences in v0.4 |
 | **FR-FB-001** | **The system shall never** display false praise (*"Bravo!"*, *"Corect!"*) on wrong answers, and **shall** log recurring slips to `Caietul lui Tata` and the 7-box SRS scheduler (`1, 3, 7, 14, 30, 60, 120` days). | Must | ✅ Implemented |
 | **FR-REW-001** | **When** Tudor finishes an 8-step `Lecția de azi` practice or a village mini-game, **the system shall** award Golden Stitches (*Ochiuri de Aur*) to *Covorul meu* and update weekly non-punitive presence (**🔥 Focul de la Stână**). | Must | ✅ Implemented |
-| **FR-CAIET-001** | **When** Florin opens `Caietul lui Tata`, **the system shall** show logged home errors, AI-caught slips, per-category mastery tiers (`1..4`), and the 1-Year Unit progression overview. | Must | 🔄 Extending to 4-Tier Unit view in v0.4 |
+| **FR-CAIET-001** | **When** Florin opens `Caietul lui Tata`, **the system shall** show logged home errors, AI-caught slips, per-category mastery tiers (`1..4`), CEFR assessment history (`A1 ➔ B1+`), and the 1-Year Unit progression overview. | Must | 🔄 Extending in v0.5 |
+
+---
+
+### 3.6 Dedicated CEFR Youth B1 Assessor (`Nivelul meu · A1–B1+`) (🆕 v0.5)
+
+> **1-Year Pedagogical Benchmark:** Calibrated to the **CEFR Companion Volume for Young Learners (ages 7–10)** targeting **balanced Youth B1** for an 8-year-old heritage speaker—capturing the "spiky" heritage profile (where comprehension is often already B1 while morphosyntax starts at A1+/A2) and testing multi-clause B1 connectors (*pentru că, ca să, deși, când, dacă*) and past/present/spoken-future tenses (*am mers / merg / o să merg*).
+
+| ID | EARS Statement | Priority | Status |
+|---|---|---|---|
+| **FR-CEFR-001** | **The system shall** expose a dedicated primary sidebar navigation item **`Nivelul meu (CEFR)`** (`evaluare_cefr`) with badge `A1–B1` that opens the full-stage CEFR Heritage Assessor (`src/components/cefrAssessorView.ts`). | Must | 🆕 v0.5 |
+| **FR-CEFR-002** | **When** an assessment runs, **the system shall** evaluate 14 steps across **4 CEFR dimensions** using rotating parallel item pools so repeat assessments remain fresh:<br>1. **Listening & Reading Story Comprehension (`3 steps`, `A2 ➔ B1+`):** 3–4 sentence spoken/written micro-stories with cause/contrast/inference questions.<br>2. **Adaptive Morphosyntax Staircase (`5 steps`, `A1+ ➔ B1+`):** CAT-adaptive branching stepping up on correct answers and down on slips across the 10 interference categories.<br>3. **Natural Idioms, Connectors & 3 Tenses (`4 steps`, `A2 ➔ B1+`):** Spoken future (*o să + subjunctive*), past/present switching, B1 connectors (*pentru că, ca să, deși, dacă*), and calque avoidance.<br>4. **Active Sentence Production (`2 steps`, `A2 ➔ B1+`):** Open narrative (past + future) and opinion (*pentru că...*) prompts supporting both Walkie-Talkie `ro-RO` voice input (`🎤`) and typing. | Must | 🆕 v0.5 |
+| **FR-CEFR-003** | **When** evaluating active sentence production, **the system shall** grade responses via a **Gemini CEFR Rubric Endpoint (`POST /api/tutor/assess-cefr`)** against official Youth A1–B1+ descriptors (with a deterministic linguistic rubric analyzer fallback offline/unauthenticated), returning constructive bilingual feedback (`Ro` + `En`). | Must | 🆕 v0.5 |
+| **FR-CEFR-004** | **Upon** completing the 14 steps, **the system shall** display a **Spiky Heritage CEFR Scorecard** showing overall verified band (`A1+` / `A2` / `A2+` / `B1` / `B1+`), explicit **B1 Confirmation Status**, separate sub-bands for each of the 4 dimensions, prioritized focus areas, assessment history over time, and a 1-click **"Calibrează `Lecția de azi` la acest nivel"** action that synchronizes `PracticeBufferStore` tiers and starting unit. | Must | 🆕 v0.5 |
+| **FR-CEFR-005** | **The system shall** include B1 discourse connectors (*pentru că, ca să, deși, dacă*) and past/present/spoken-future (*o să + subjunctive*) exercises inside Tiers 3–4 of `Lecția de azi` so daily practice builds complete CEFR B1 proficiency. | Must | 🆕 v0.5 |
 
 ---
 

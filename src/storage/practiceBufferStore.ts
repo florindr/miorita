@@ -2,7 +2,6 @@
 
 import { readScopedStorage, writeScopedStorage } from './profileScope';
 import { FamilyAuth } from '../auth/familyAuth';
-import { getCaietEntries } from '../components/caietulLuiTata';
 import {
   normalizeSentenceComparison,
   type PocCategoryCode,
@@ -222,8 +221,9 @@ export class PracticeBufferStore {
   static canCallLiveAgentEndpoint(): boolean {
     const headers = FamilyAuth.getAuthHeaders();
     if (headers['Authorization']) return true;
-    if (typeof window !== 'undefined' && window.location) {
-      const host = window.location.hostname;
+    const g = globalThis as { location?: { hostname?: string } };
+    if (g.location?.hostname) {
+      const host = g.location.hostname;
       return host === 'localhost' || host === '127.0.0.1';
     }
     return false;
@@ -244,9 +244,15 @@ export class PracticeBufferStore {
     this.isPrefetching = true;
     try {
       const tier = overrideTier || this.getOverallTier(activeProfile.id);
-      const caietMistakes = getCaietEntries()
-        .slice(0, 4)
-        .map((e) => `${e.said} -> ${e.correct}`);
+      let caietMistakes: string[] = [];
+      try {
+        const rawCaiet = JSON.parse(readScopedStorage('miorita_caiet_entries', activeProfile.id) || '[]');
+        if (Array.isArray(rawCaiet)) {
+          caietMistakes = rawCaiet
+            .slice(0, 4)
+            .map((e: { said?: string; correct?: string }) => `${e.said || ''} -> ${e.correct || ''}`);
+        }
+      } catch {}
       const avoidSentences = state.seenHashes
         .filter((h) => h.startsWith('s:'))
         .slice(0, 20)

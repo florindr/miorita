@@ -68,3 +68,17 @@ flowchart LR
 | **T-14.7** | Update `CaietulLuiTataModal` parent inspector to show 4-tier mastery across all 10 categories & 12 Units, and add comprehensive automated tests (`tests/practiceValidatorAndComposer.test.ts`, `tests/lectiaDeAziFlow.test.ts`, plus 50-session zero-repeat simulation). | 5 | FR-CAIET-001, Design §6 | ✅ Done |
 
 **Phase 14 Total: 34 pts**
+
+---
+
+# Phase 15: Dedicated CEFR Youth B1 Assessor & B1 Discourse/Tense Expansion *(v0.5)*
+
+| Task | Description | Pts | Traces | Status |
+|---|---|---|---|---|
+| **T-15.1** | Expand `src/content/unifiedBankAdapter.ts` with 16 CEFR B1 discourse-connector (*pentru că, ca să, deși, dacă*) and 3-tense (*trecut / prezent / viitor cu „o să”*) exercises in Tiers 3–4 | 3 | FR-CEFR-005 | ✅ Done |
+| **T-15.2** | Build `src/content/cefrAssessorEngine.ts`: 4-dimension CAT-adaptive CEFR-YL assessment bank (`A1+` ➔ `B1+`, multiple parallel pools), deterministic linguistic production rubric, assessment history persistence, and 1-click `PracticeBufferStore` auto-calibrator | 8 | FR-CEFR-002..004 | ✅ Done |
+| **T-15.3** | Add Gemini CEFR Production Rubric grader (`MioritaTutorProxy.assessCefrProduction`, `functions/api/tutor/assess-cefr.ts`, and Vite dev middleware) | 5 | FR-CEFR-003 | ✅ Done |
+| **T-15.4** | Build calm bilingual `src/components/cefrAssessorView.ts` (with `🎤` voice dictation + typing + audio stories + Spiky 4-Skill B1 Report), add custom `compass` folk icon, wire dedicated **`Nivelul meu (CEFR)`** item in `SidebarNav` & `main.ts`, and display CEFR history in `CaietulLuiTataModal` | 8 | FR-CEFR-001/004, FR-NAV-001 | ✅ Done |
+| **T-15.5** | Add `tests/cefrAssessor.test.ts` verifying CAT staircase, B1 confirmation threshold, production rubric, calibration, and edge security invariants; deploy to Cloudflare Pages | 3 | Design §7 | ✅ Done |
+
+**Phase 15 Total: 27 pts**

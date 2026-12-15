@@ -235,3 +235,21 @@ export type PracticeExercise =
   - Verifies the bounded Duolingo-style lifecycle: Start Card ➔ Steps 1..8 progress bar ➔ Mistake Re-Queue on wrong answer ➔ Practice Complete screen + Golden Stitches & SRS persistence.
 - **Audit of Existing Curated Content (`npm run content:lint`):**
   - Repairs Nuggets 1, 3, 7, and 10 in `grammarProficiencyStore.ts` so every curated card has 100% grammatical & semantic integrity and complete token coverage.
+
+---
+
+## 7. Dedicated CEFR Youth B1 Heritage Assessor (`v0.5`)
+
+### 7.1 Pedagogical Model ("Spiky" Heritage CEFR-YL Profile)
+Heritage 8-year-olds (UK Year 4, Romanian spoken at home) exhibit asymmetric sub-skills compared to L2 learners. The Assessor (`src/content/cefrAssessorEngine.ts` + `src/components/cefrAssessorView.ts`) measures **4 independent CEFR dimensions** on a 5-band scale (`A1+` = 1, `A2` = 2, `A2+` = 3, `B1` = 4, `B1+` = 5) across 14 calm steps:
+1. **Comprehension (`3 items`, `A2 ➔ B1+`):** Multi-sentence spoken/written stories testing cause (*pentru că*), concession (*deși*), and inference.
+2. **Morphosyntax Adaptive Staircase (`5 items`, `A1+ ➔ B1+`):** CAT staircase starting at `A2`; steps `+1` band on correct answers and `-1` band on errors across rotating variant pools (`GEN/ART`, `CAS/POS`, `SUB/NUM`, `CLI/AGR`).
+3. **Discourse Connectors, 3 Tenses & Idioms (`4 items`, `A2 ➔ B1+`):** Spoken future (*o să + subjunctive*), past/present contrast, B1 connectors (*ca să, deși, dacă*), and calque resistance (*de 3 ani*, *mi-am dat seama*).
+4. **Active B1 Production (`2 open prompts`, voice `🎤` or text):**
+   - Prompt 1: Past + Future personal narrative (*weekendul trecut + weekendul viitor*).
+   - Prompt 2: Opinion + Reason clause (*jocul/sportul preferat + pentru că...*).
+   - Graded by `MioritaTutorProxy.assessCefrProduction()` (`POST /api/tutor/assess-cefr`) using Gemini rubric scoring, with `evaluateProductionDeterministically()` as an offline/guest linguistic analyzer checking clause count, B1 connectors, past/future markers, and interference calques.
+
+### 7.2 Overall Band Rule & `Lecția de azi` Auto-Calibration
+- **Conservative B1 Confirmation Rule:** Overall **`B1`** is confirmed when the weighted average across the 4 dimensions reaches `>= 3.6` (`B1` threshold) **AND** no single dimension falls below `A2+` (`>= 2.5`)—ensuring B1 is never over-claimed from passive comprehension alone if productive grammar is still A1+/A2.
+- **1-Click Calibration (`applyAssessmentCalibration`):** Maps assessed CEFR bands directly into `PracticeBufferStore` (`A1+/A2` ➔ Tier 1 / Unit 1–3; `A2+` ➔ Tier 2 / Unit 4; `B1` ➔ Tier 3 / Unit 7; `B1+` ➔ Tier 4 / Unit 10) and penalizes specific missed categories by `-1` tier for targeted repair.

@@ -31,7 +31,8 @@ export type FolkIconName =
   | 'speaker'
   | 'chat'
   | 'puzzle'
-  | 'star';
+  | 'star'
+  | 'compass';
 
 const PATHS: Record<FolkIconName, string> = {
   // Miorița curly lamb silhouette with brass bell
@@ -179,6 +180,13 @@ const PATHS: Record<FolkIconName, string> = {
   `,
   star: `
     <path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="#F2C85B" stroke="#3E2A1E" stroke-width="1.5" stroke-linejoin="round"/>
+  `,
+  // Brass Carpathian compass & B1 level dial
+  compass: `
+    <circle cx="12" cy="12" r="8.5" fill="#FAF0DA" stroke="#3E2A1E" stroke-width="1.6"/>
+    <circle cx="12" cy="12" r="6.2" fill="#FFFDF7" stroke="#A68B72" stroke-width="1.1"/>
+    <path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z" fill="#B23A2E" stroke="#3E2A1E" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="1.3" fill="#D4A017" stroke="#3E2A1E" stroke-width="1"/>
   `,
 };
 

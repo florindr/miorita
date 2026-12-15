@@ -12,6 +12,7 @@ import {
 } from '../storage/practiceBufferStore';
 import { CATEGORY_LABELS } from '../content/pocPracticeEngine';
 import { getUnitForPracticeCount } from '../content/practiceComposer';
+import { CEFR_BAND_META, CefrAssessorStore } from '../content/cefrAssessorEngine';
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
@@ -91,6 +92,8 @@ export class CaietulLuiTataModal {
     const activeChildName = escapeHtml(FamilyAuth.getActiveProfile().name || 'copil');
     const v4State = PracticeBufferStore.getState();
     const v4UnitInfo = getUnitForPracticeCount(v4State.completedPractices);
+    const cefrHistory = CefrAssessorStore.getHistory();
+    const latestCefr = cefrHistory[0] || null;
 
     this.container.innerHTML = `
       <div style="position: fixed; inset: 0; background: rgba(43, 38, 34, 0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;">
@@ -122,6 +125,29 @@ export class CaietulLuiTataModal {
             this.activeTab === 'plan'
               ? `
             <div style="display: flex; flex-direction: column; gap: 14px;">
+              ${
+                latestCefr
+                  ? `
+              <div style="background: ${latestCefr.b1Confirmed ? '#EBF7F0' : '#FFFDF4'}; border: 1.5px solid ${latestCefr.b1Confirmed ? '#2E7D32' : '#D4A017'}; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <strong style="font-size: 14px; color: var(--walnut);">
+                    🧭 Nivel CEFR Verificat (${escapeHtml(latestCefr.completedAt)}): ${escapeHtml(CEFR_BAND_META[latestCefr.overallBand].badgeRo)}
+                  </strong>
+                  <span style="font-size: 12px; font-weight: 800; color: ${latestCefr.b1Confirmed ? '#1E6F3D' : '#8A5A00'};">
+                    ${latestCefr.b1Confirmed ? '✅ B1 Confirmat' : '🎯 În progres spre B1'}
+                  </span>
+                </div>
+                <div style="font-size: 12.5px; color: #5C4E43;">
+                  🎧 Înțelegere: <strong>${escapeHtml(latestCefr.dimensionBands.comprehension)}</strong> ·
+                  🧩 Gramatică: <strong>${escapeHtml(latestCefr.dimensionBands.grammar)}</strong> ·
+                  ⏳ Timpuri & Conectori: <strong>${escapeHtml(latestCefr.dimensionBands.discourse_tenses)}</strong> ·
+                  ✍️ Exprimare: <strong>${escapeHtml(latestCefr.dimensionBands.production)}</strong>
+                </div>
+              </div>
+              `
+                  : ''
+              }
+
               <div style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                   <strong style="font-size: 14px; color: var(--walnut);">
