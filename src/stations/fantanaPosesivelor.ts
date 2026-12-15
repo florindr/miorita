@@ -149,12 +149,12 @@ export class FantanaPosesivelorStation {
           </button>
         </div>
 
-        <!-- Podul Englez -->
+        <!-- Podul Englez (Non-spoiler before answering; reveals specific explanation on tap) -->
         <div class="bridge-box">
           <span class="bridge-flag">🇬🇧</span>
           <div>
-            <strong>Capcana lui „a friend”: </strong>
-            <span>${item.englishBridge}</span>
+            <strong>Pont · English Tip: </strong>
+            <span id="posBridgeText">In Romanian, "of mine / of yours" changes to match the noun's gender and number — never just copy English "a"!</span>
           </div>
         </div>
 
@@ -185,6 +185,11 @@ export class FantanaPosesivelorStation {
   private handleAttempt(selectedBucket: string, slot: HTMLElement, btn: HTMLElement, container: HTMLElement) {
     if (this.isAdvancing) return;
     const item = this.getCurrentItem();
+
+    const bridgeTextEl = container.querySelector<HTMLElement>('#posBridgeText');
+    if (bridgeTextEl) {
+      bridgeTextEl.textContent = item.englishBridge;
+    }
 
     if (selectedBucket === item.correctBucket) {
       // SUCCESS!

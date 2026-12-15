@@ -2,6 +2,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
+import https from 'https';
 
 function getGeminiApiKey(): string {
   if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
@@ -25,6 +26,8 @@ function mioritaServerPlugin(): Plugin {
     configureServer(server) {
       const itemsDir = resolve(__dirname, 'content/items');
 
+      const ttsMemoryCache = new Map<string, Buffer>();
+
       // 1. Live AI Status endpoint
       server.middlewares.use('/api/ai/status', (_req, res) => {
         const key = getGeminiApiKey();
@@ -33,9 +36,95 @@ function mioritaServerPlugin(): Plugin {
           JSON.stringify({
             live: Boolean(key),
             keyConfigured: Boolean(key),
-            model: 'gemini-2.5-flash-lite',
+            model: 'gemini-2.5-flash',
           })
         );
+      });
+
+      // 1b. On-the-Fly Romanian Audio Snippet TTS Proxy (GET /api/audio/tts?text=...)
+      server.middlewares.use('/api/audio/tts', (req, res, next) => {
+        if (req.method !== 'GET') return next();
+        try {
+          const parsedUrl = new URL(req.url || '', 'http://localhost');
+          const rawText = (parsedUrl.searchParams.get('text') || '').trim().slice(0, 220);
+          if (!rawText) {
+            res.statusCode = 400;
+            res.end('Missing text');
+            return;
+          }
+
+          const cached = ttsMemoryCache.get(rawText);
+          if (cached) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'audio/mpeg');
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            res.end(cached);
+            return;
+          }
+
+          const upstreamUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ro&client=tw-ob&q=${encodeURIComponent(rawText)}`;
+          https
+            .get(
+              upstreamUrl,
+              {
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                },
+              },
+              (upRes) => {
+                if (upRes.statusCode !== 200) {
+                  res.statusCode = upRes.statusCode || 502;
+                  res.end('TTS upstream error');
+                  return;
+                }
+                const chunks: Buffer[] = [];
+                upRes.on('data', (c: Buffer) => chunks.push(c));
+                upRes.on('end', () => {
+                  const buf = Buffer.concat(chunks);
+                  if (ttsMemoryCache.size > 250) {
+                    const oldest = ttsMemoryCache.keys().next().value;
+                    if (oldest) ttsMemoryCache.delete(oldest);
+                  }
+                  ttsMemoryCache.set(rawText, buf);
+                  res.statusCode = 200;
+                  res.setHeader('Content-Type', 'audio/mpeg');
+                  res.setHeader('Cache-Control', 'public, max-age=86400');
+                  res.end(buf);
+                });
+              }
+            )
+            .on('error', () => {
+              res.statusCode = 502;
+              res.end('TTS network error');
+            });
+        } catch {
+          res.statusCode = 400;
+          res.end('Invalid TTS request');
+        }
+      });
+
+      // 1c. Live Mixed-Concept Practice Pack Generator (POST /api/tutor/generate-pack)
+      server.middlewares.use('/api/tutor/generate-pack', (req, res, next) => {
+        if (req.method !== 'POST') return next();
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk;
+        });
+        req.on('end', async () => {
+          try {
+            const payload = JSON.parse(body || '{}');
+            const apiKey = getGeminiApiKey();
+            const { MioritaTutorProxy } = await server.ssrLoadModule('/src/ai/mioritaTutorProxy.ts');
+            const result = await MioritaTutorProxy.generatePracticePack(payload, apiKey);
+            res.statusCode = result.status;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(result.body));
+          } catch (err: any) {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: err?.message || 'Invalid practice pack request' }));
+          }
+        });
       });
 
       // 2. Live Socratic Agentic Tutor Chat endpoint (POST /api/tutor/chat)

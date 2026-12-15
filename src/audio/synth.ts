@@ -273,10 +273,11 @@ class SoundSynthesizer {
    * Speak authentic Romanian text:
    * 1. If it is an exact match for a studio-recorded word/phrase, play the studio MP3.
    * 2. Otherwise, if the browser has a native Romanian (`ro-RO`) voice installed, use it.
-   * 3. Never play a random single-word clip for a multi-sentence paragraph!
+   * 3. Otherwise, stream an on-the-fly Romanian neural/TTS snippet from `/api/audio/tts`
+   *    so dynamically generated AI sentences always speak in authentic Romanian (never silent!).
    */
   speakRomanian(text: string, customRate = 0.92) {
-    const clean = text.trim();
+    const clean = text.replace(/\s+/g, ' ').trim();
     if (!clean) return;
 
     // 1. Exact match for a studio-recorded word or phrase
@@ -304,6 +305,12 @@ class SoundSynthesizer {
         window.speechSynthesis.speak(u);
         return;
       }
+    }
+
+    // 3. Fallback: stream on-the-fly Romanian TTS audio snippet (cached by server & browser)
+    if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
+      const ttsUrl = `/api/audio/tts?text=${encodeURIComponent(clean.slice(0, 220))}`;
+      this.playAudioFile(ttsUrl, customRate < 0.9 ? 0.84 : 1.0);
     }
   }
 

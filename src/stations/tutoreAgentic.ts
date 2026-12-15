@@ -5,6 +5,7 @@
 // 3. Repeat & slowly mix in previously learned nuggets (generated on the fly by Gemini AI and stored locally).
 
 import { MioritaHud } from '../components/mioritaHud';
+import { LectiaDeAziPoc } from '../components/lectiaDeAziPoc';
 import { folkIcon, replaceFlagEmojisWithSvg } from '../components/folkIcons';
 import { sound } from '../audio/synth';
 import { VoiceRecognizer } from '../audio/voiceRecognizer';
@@ -78,6 +79,8 @@ export class TutoreAgenticStation {
   private showNuggetPickerDrawer = false;
   private showInteractiveWidget = false;
   private widgetCompleted = false;
+  private usePocFlow = true;
+  private pocInstance: LectiaDeAziPoc | null = null;
   private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
 
   // Live Gemini AI State
@@ -504,6 +507,22 @@ export class TutoreAgenticStation {
   // ============================================================================
 
   private render(): void {
+    if (this.usePocFlow && this.phase !== 'phase4_reward') {
+      this.pocInstance?.destroy();
+      this.container.innerHTML = `
+        <div class="tutore-agentic-stage" data-station="tutore_agentic" data-phase="${this.phase}" data-parola="${escapeHtml(this.scenario.parolaDeCina)}" style="max-width: 680px; margin: 12px auto; padding: 0 8px;">
+          <div id="lectiaPocMount"></div>
+        </div>
+      `;
+      const mount = this.container.querySelector<HTMLElement>('#lectiaPocMount') || this.container;
+      this.pocInstance = new LectiaDeAziPoc(mount, {
+        lessonNumber: this.activeLesson.lessonNumber,
+        onExitToMap: this.onBackToMap,
+        onProgressSaved: this.onStateUpdated,
+      });
+      return;
+    }
+
     const spiral = GrammarProficiencyStore.getSpiralState();
     const nuggetSpec = GrammarProficiencyStore.getCurrentNuggetSpec();
     const lesson = this.currentGrammarLesson;
@@ -954,6 +973,8 @@ export class TutoreAgenticStation {
   }
 
   public destroy(): void {
+    this.pocInstance?.destroy();
+    this.pocInstance = null;
     for (const t of this.pendingTimers) clearTimeout(t);
     this.pendingTimers.clear();
   }

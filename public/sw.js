@@ -1,5 +1,5 @@
 // public/sw.js — Service Worker for Miorița Offline PWA
-const CACHE_NAME = 'miorita-cache-v6';
+const CACHE_NAME = 'miorita-cache-v7';
 
 const STATIC_ASSETS = [
   '/',

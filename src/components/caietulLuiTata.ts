@@ -5,6 +5,13 @@ import {
   GrammarProficiencyStore,
   CUMULATIVE_NUGGET_LADDER,
 } from '../storage/grammarProficiencyStore';
+import {
+  ALL_CATEGORIES,
+  PracticeBufferStore,
+  TIER_BADGES,
+} from '../storage/practiceBufferStore';
+import { CATEGORY_LABELS } from '../content/pocPracticeEngine';
+import { getUnitForPracticeCount } from '../content/practiceComposer';
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
@@ -82,6 +89,8 @@ export class CaietulLuiTataModal {
     const spiral = GrammarProficiencyStore.getSpiralState();
     const activeNugget = GrammarProficiencyStore.getCurrentNuggetSpec();
     const activeChildName = escapeHtml(FamilyAuth.getActiveProfile().name || 'copil');
+    const v4State = PracticeBufferStore.getState();
+    const v4UnitInfo = getUnitForPracticeCount(v4State.completedPractices);
 
     this.container.innerHTML = `
       <div style="position: fixed; inset: 0; background: rgba(43, 38, 34, 0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;">
@@ -113,6 +122,29 @@ export class CaietulLuiTataModal {
             this.activeTab === 'plan'
               ? `
             <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <strong style="font-size: 14px; color: var(--walnut);">
+                    🎯 Practica Mixtă pe 1 An: ${escapeHtml(v4UnitInfo.unit.titleRo)} (${v4State.completedPractices} / 120 practici)
+                  </strong>
+                  <span style="font-size: 12px; font-weight: 700; color: #7C6A58;">
+                    ${TIER_BADGES[PracticeBufferStore.getOverallTier()].icon} ${escapeHtml(TIER_BADGES[PracticeBufferStore.getOverallTier()].labelRo)}
+                  </span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;">
+                  ${ALL_CATEGORIES.map((cat) => {
+                    const entry = v4State.categoryMastery[cat];
+                    const badge = TIER_BADGES[entry.tier];
+                    return `
+                      <div style="background: #FFFFFF; border: 1px solid var(--linen-dark); border-radius: 10px; padding: 8px 10px; font-size: 12px;">
+                        <div style="font-weight: 800; color: var(--walnut);">${escapeHtml(CATEGORY_LABELS[cat].ro)}</div>
+                        <div style="color: ${badge.color}; font-weight: 700; margin-top: 2px;">${badge.icon} Nivelul ${entry.tier}/4 (${entry.totalCorrect}/${entry.totalAttempts})</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px;">
                 <div>
                   <strong style="font-size: 14px; color: var(--walnut);">Progresul pe lecții (${spiral.masteredNuggets.length} / 10 stăpânite)</strong>
