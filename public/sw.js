@@ -1,11 +1,13 @@
 // public/sw.js — Service Worker for Miorița Offline PWA
-const CACHE_NAME = 'miorita-cache-v5';
+const CACHE_NAME = 'miorita-cache-v7';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/art/mascot.jpg',
+  '/art/icon-192.png',
+  '/art/icon-512.png',
   '/art/moodboard.jpg',
   '/art/village.jpg',
   '/art/romania_map.jpg',
@@ -88,7 +90,7 @@ self.addEventListener('install', (event) => {
         // Manifest is only generated on production builds
       }
       const urlsToCache = Array.from(new Set([...STATIC_ASSETS, ...buildAssets]));
-      return Promise.allSettled(urlsToCache.map((url) => cache.add(url)));
+      return Promise.allSettled(urlsToCache.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
     }).then(() => self.skipWaiting())
   );
 });
@@ -128,6 +130,33 @@ self.addEventListener('fetch', (event) => {
           return res;
         }).catch(() => new Response('Offline', { status: 503, statusText: 'Service Unavailable' }));
       })
+    );
+    return;
+  }
+
+  // HTML navigation & entry shell: Network-first so fresh deployments render immediately
+  if (
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname === '/index.html'
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkRes) => {
+          if (networkRes.ok) {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkRes;
+        })
+        .catch(() =>
+          caches.match(event.request).then(
+            (cached) =>
+              cached ||
+              caches.match('/index.html') ||
+              new Response('Offline', { status: 503, statusText: 'Service Unavailable' })
+          )
+        )
     );
     return;
   }

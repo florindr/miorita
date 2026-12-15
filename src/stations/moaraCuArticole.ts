@@ -16,6 +16,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const ARTICLE_ITEMS: ArticleItem[] = ARTICLE_BANK.slice(0, 5);
@@ -202,7 +205,7 @@ export class MoaraCuArticoleStation {
           <div class="round-complete-icon">⚙️ 🎉 🌾</div>
           <h3>Făina a Fost Măcinată cu Succes!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cernut și potrivit toate cele 6 cuvinte din acest sac de grâu de la Moară!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cernut și potrivit toate cele 6 cuvinte din acest sac de grâu de la Moară!
           </p>
 
           <div class="round-stats-box">
@@ -305,11 +308,13 @@ export class MoaraCuArticoleStation {
       this.score += 15;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'articole', true);
+      recordSrsAttempt(item.id, 'ART', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'ART', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Moară!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.articledWord}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Moară!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.articledWord}</strong>!`,
           score: this.score,
         });
       } else {
@@ -338,6 +343,8 @@ export class MoaraCuArticoleStation {
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'articole', false);
+      recordSrsAttempt(item.id, 'ART', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'ART', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${item.hint} Încearcă din nou!`,
         score: this.score,

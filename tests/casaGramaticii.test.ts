@@ -143,7 +143,7 @@ describe('CasaGramaticiiModal Component Mounting', () => {
     assert.ok(modal, 'Modal instance must exist');
     modal.render();
     assert.ok(
-      container.innerHTML.includes('Școala din Sat — Casa Gramaticii'),
+      container.innerHTML.includes('Cartea gramaticii'),
       'Rendered HTML must contain Casa Gramaticii title'
     );
     assert.ok(
@@ -151,11 +151,11 @@ describe('CasaGramaticiiModal Component Mounting', () => {
       'Rendered HTML must contain initial pillar'
     );
     assert.ok(
-      container.innerHTML.includes('Detectorul de Cuvinte'),
+      container.innerHTML.includes('Detectorul de cuvinte'),
       'Rendered HTML must contain detector tab'
     );
     assert.ok(
-      container.innerHTML.includes('Planul Agentic (1 An · 10 Min/Zi)'),
+      container.innerHTML.includes('Planul de 1 an (10 min/zi)'),
       'Rendered HTML must contain the 1-Year Agentic Lesson Plan tab'
     );
   });

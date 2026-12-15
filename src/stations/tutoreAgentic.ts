@@ -5,6 +5,8 @@
 // 3. Repeat & slowly mix in previously learned nuggets (generated on the fly by Gemini AI and stored locally).
 
 import { MioritaHud } from '../components/mioritaHud';
+import { LectiaDeAziPoc } from '../components/lectiaDeAziPoc';
+import { folkIcon, replaceFlagEmojisWithSvg } from '../components/folkIcons';
 import { sound } from '../audio/synth';
 import { VoiceRecognizer } from '../audio/voiceRecognizer';
 import {
@@ -77,6 +79,8 @@ export class TutoreAgenticStation {
   private showNuggetPickerDrawer = false;
   private showInteractiveWidget = false;
   private widgetCompleted = false;
+  private usePocFlow = true;
+  private pocInstance: LectiaDeAziPoc | null = null;
   private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
 
   // Live Gemini AI State
@@ -119,7 +123,8 @@ export class TutoreAgenticStation {
     this.scenario = buildTutorScenario(
       this.activeLesson.category,
       this.activeCheckpoint.secondaryCategory,
-      this.selectedTopic.id
+      this.selectedTopic.id,
+      FamilyAuth.getActiveProfile().name || undefined
     );
     this.scenario.parolaDeCina = this.activeLesson.parolaDeCinaRo;
 
@@ -431,6 +436,7 @@ export class TutoreAgenticStation {
           turnCount: this.agentTurnCount,
           messages: this.chatHistory,
           tudorInput: promptForAi,
+          childName: FamilyAuth.getActiveProfile().name || 'Copil',
           lessonNumber: this.activeLesson.lessonNumber,
           lessonTitleRo: `${this.activeLesson.titleRo} · ${activeSpec.titleRo}`,
           learningGoalRo: `${activeSpec.coreRuleRo} (${activeSpec.mixesWithRo})`,
@@ -501,6 +507,22 @@ export class TutoreAgenticStation {
   // ============================================================================
 
   private render(): void {
+    if (this.usePocFlow && this.phase !== 'phase4_reward') {
+      this.pocInstance?.destroy();
+      this.container.innerHTML = `
+        <div class="tutore-agentic-stage" data-station="tutore_agentic" data-phase="${this.phase}" data-parola="${escapeHtml(this.scenario.parolaDeCina)}" style="max-width: 680px; margin: 12px auto; padding: 0 8px;">
+          <div id="lectiaPocMount"></div>
+        </div>
+      `;
+      const mount = this.container.querySelector<HTMLElement>('#lectiaPocMount') || this.container;
+      this.pocInstance = new LectiaDeAziPoc(mount, {
+        lessonNumber: this.activeLesson.lessonNumber,
+        onExitToMap: this.onBackToMap,
+        onProgressSaved: this.onStateUpdated,
+      });
+      return;
+    }
+
     const spiral = GrammarProficiencyStore.getSpiralState();
     const nuggetSpec = GrammarProficiencyStore.getCurrentNuggetSpec();
     const lesson = this.currentGrammarLesson;
@@ -534,9 +556,9 @@ export class TutoreAgenticStation {
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="font-size: 12px; font-weight: 800; color: #7C6A58; text-transform: uppercase; letter-spacing: 0.04em;">
-                Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo)}
+                Lecția #${this.activeLesson.lessonNumber} · ${escapeHtml(nuggetSpec.titleRo.replace(/^Lecția\s+\d+:\s*/i, ''))}
               </span>
-              <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această pepită">
+              <span style="display: inline-flex; align-items: center; gap: 5px;" title="3 pași de repetiție pentru această lecție">
                 ${repDots}
               </span>
             </div>
@@ -547,7 +569,7 @@ export class TutoreAgenticStation {
               title="Apasă pentru a asculta propoziția în română!"
               style="background: #FFFDF4; border: 1.5px solid #D4A017; box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.22), 0 0 10px rgba(212, 160, 23, 0.28); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--walnut); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
             >
-              <span>🔊</span>
+              ${folkIcon('speaker', 15)}
               <span>Ascultă propoziția</span>
             </button>
           </div>
@@ -566,7 +588,7 @@ export class TutoreAgenticStation {
                 ${this.renderTheoryWithAudioHalos(lesson.mioritaTheoryRo)}
               </p>
               <div style="font-size: 13px; font-weight: 700; color: #5C4E43; background: var(--linen-card); padding: 8px 14px; border-radius: 10px; align-self: flex-start;">
-                ${this.cleanDisplay(lesson.secretFormulaRo)}
+                ${replaceFlagEmojisWithSvg(this.cleanDisplay(lesson.secretFormulaRo))}
               </div>
             </div>
 
@@ -651,8 +673,8 @@ export class TutoreAgenticStation {
                         btnBg = '#E6F6EC';
                         btnBorder = '#237A4B';
                       } else if (isWrongAttempted) {
-                        btnBg = '#FDE8E8';
-                        btnBorder = '#C0292B';
+                        btnBg = '#FFF6E0';
+                        btnBorder = 'var(--gold-bell)';
                       }
                       const isDisabled = this.testerSolved || isWrongAttempted;
                       return `
@@ -674,7 +696,7 @@ export class TutoreAgenticStation {
                   hasWrongAttempt
                     ? `
                   <div style="background: #FFF6E8; border: 1.5px solid #D9822B; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #7A3E00;">
-                    🤔 Nu este „${this.lastWrongOptionText}”. Indiciu: ${cleanExplanation} — Alege varianta corectă de mai sus!
+                    🤔 Nu este „${escapeHtml(this.lastWrongOptionText)}”. Indiciu: ${cleanExplanation} — Alege varianta corectă de mai sus!
                   </div>
                 `
                     : ''
@@ -711,56 +733,25 @@ export class TutoreAgenticStation {
           }
         </div>
 
-        <!-- QUIET, UNOBTRUSIVE FOOTER LINKS BELOW THE CARD -->
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 6px; font-size: 12px; color: #7C6A58; flex-wrap: wrap; gap: 8px;">
-          <button
-            type="button"
-            id="btnToggleNuggetPicker"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-          >
-            🧭 Schimbă pepita (${nuggetSpec.nuggetIndex}/10)
-          </button>
-
+        <!-- CALM 2-ACTION KID FOOTER BELOW THE CARD -->
+        <div style="display: flex; align-items: center; justify-content: center; padding: 10px 6px; font-size: 13px; color: #7C6A58; flex-wrap: wrap; gap: 14px;">
           <button
             type="button"
             id="btnToggleWidget"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px; display: inline-flex; align-items: center; gap: 7px;"
           >
-            🧩 ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc interactiv'}
+            ${folkIcon('puzzle', 16)} ${this.showInteractiveWidget ? 'Ascunde mini-jocul' : 'Mini-joc'}
           </button>
-
           <button
             type="button"
             id="btnToggleAskDrawer"
-            style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
+            style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 999px; color: var(--walnut); font-size: 13px; font-weight: 700; cursor: pointer; padding: 10px 18px; display: inline-flex; align-items: center; gap: 7px;"
           >
-            💬 Întreab-o pe Miorița
+            ${folkIcon('chat', 16)} Întreab-o pe Miorița
           </button>
-
           ${
-            this.onOpenYearPlan
-              ? `
-            <button
-              type="button"
-              id="btnOpenYearPlanFromStudio"
-              style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-            >
-              📖 Fișe & Plan
-            </button>
-          `
-              : ''
-          }
-          ${
-            this.onBackToMap
-              ? `
-            <button
-              type="button"
-              id="btnBackToMapFromTutor"
-              style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;"
-            >
-              🗺️ Hartă
-            </button>
-          `
+            FamilyAuth.isParentUnlocked()
+              ? `<button type="button" id="btnToggleNuggetPicker" style="background: transparent; border: none; color: #7C6A58; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;">🧭 Schimbă lecția (${nuggetSpec.nuggetIndex}/10)</button>`
               : ''
           }
         </div>
@@ -982,6 +973,8 @@ export class TutoreAgenticStation {
   }
 
   public destroy(): void {
+    this.pocInstance?.destroy();
+    this.pocInstance = null;
     for (const t of this.pendingTimers) clearTimeout(t);
     this.pendingTimers.clear();
   }

@@ -25,7 +25,7 @@ export class WelcomeSplash {
           <!-- Hero Header with Mioritic Theme -->
           <div style="text-align: center; margin-bottom: 24px;">
             <div style="width: 110px; height: 110px; margin: 0 auto 14px; border-radius: 50%; border: 3.5px solid var(--gold-bell); overflow: hidden; box-shadow: 0 8px 24px rgba(212, 160, 23, 0.28); background: #FFF; position: relative;">
-              <img src="/art/mascot.jpg" alt="Miorița" style="width: 100%; height: 100%; object-fit: cover; object-position: 25% 15%; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <img src="/art/mascot.jpg" alt="Miorița" style="width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
               <span style="display: none; font-size: 56px; line-height: 100px;">🐑</span>
             </div>
 
@@ -54,7 +54,7 @@ export class WelcomeSplash {
                   🔐 Creează Spațiul Familiei Tale
                 </h3>
                 <p style="font-size: 13.5px; color: #5C4E43; line-height: 1.45; margin-bottom: 16px;">
-                  Conectează-te cu contul tău Google de părinte. Datele copiilor tăi vor fi <strong>100% private și izolate</strong> de ale altor familii (conform GDPR-K). Copilul nu va avea nevoie de parolă pe tabletă.
+                  Intră cu contul tău Google de părinte ca să salvezi progresul pe orice tabletă. Copilul nu are nevoie de parolă.
                 </p>
               </div>
 
@@ -75,7 +75,7 @@ export class WelcomeSplash {
                 Configurare Rapidă
               </span>
               <h3 style="font-family: var(--font-serif); font-size: 20px; color: var(--walnut); margin: 10px 0 12px;">
-                🏡 Configurează Copilul Acum
+                🏡 Creează profilul copilului
               </h3>
 
               <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -114,14 +114,10 @@ export class WelcomeSplash {
 
           </div>
 
-          <!-- Tudor Guest Quick-Launch (1-Tap for Tudor's Tablet) -->
-          <div style="background: linear-gradient(135deg, #FFF9EB 0%, #FFF3D6 100%); border: 2px dashed var(--gold-bell); border-radius: var(--radius-md); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-            <div>
-              <span style="font-weight: bold; color: var(--walnut); font-size: 14px;">Ești Tudor pe tableta ta sau vrei doar să testezi demo?</span>
-              <p style="font-size: 12.5px; color: #7E6C5F; margin: 2px 0 0;">Intră direct în Satul lui Tudor cu un singur click fără nicio setare.</p>
-            </div>
-            <button id="btnTudorFast" style="background: var(--gold-bell); color: #FFF; border: none; border-radius: 999px; padding: 10px 20px; font-weight: bold; font-family: var(--font-serif); font-size: 14px; cursor: pointer; box-shadow: 0 3px 10px rgba(212, 160, 23, 0.3);">
-              🐑 Sunt Tudor! Hai la Joacă ➔
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 8px 4px; font-size: 12.5px; color: #7E6C5F;">
+            <span>🔒 Datele familiei rămân 100% private și izolate (GDPR-K).</span>
+            <button id="btnTudorFast" style="background: transparent; color: var(--walnut); border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer;">
+              🐑 Încearcă direct fără cont ➔
             </button>
           </div>
 

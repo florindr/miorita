@@ -5,6 +5,7 @@ import { sound } from '../audio/synth';
 import { type ActiveStation } from './villageMap';
 import { AdaptiveEngine, TIER_METAS } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { folkIcon } from './folkIcons';
 
 export interface MapStationPin {
   id: ActiveStation;
@@ -21,30 +22,30 @@ export interface MapStationPin {
 export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'tutore_agentic',
-    title: 'Călătoria cu Miorița (10 Min)',
-    subtitle: 'Sesiunea ta zilnică de poveste, voce și ateliere vizuale (Planul de 1 An)',
+    title: 'Lecția de azi (10 min)',
+    subtitle: 'Povestea ta zilnică de 10 minute cu Miorița',
     folkTag: 'Inima Carpaților',
-    icon: '🐑✨',
+    icon: folkIcon('lamb', 22),
     x: '47%',
     y: '45%',
     color: 'var(--gold-bell)',
   },
   {
     id: 'stana',
-    title: 'Stâna Mioriței',
-    subtitle: 'Covorul de lăvicer țesut cu punctele tale',
+    title: 'Covorul meu',
+    subtitle: 'Covorul românesc țesut cu cusăturile tale',
     folkTag: 'Plaiul Carpaților',
-    icon: '🐑',
+    icon: folkIcon('loom', 22),
     x: '34%',
     y: '15%',
     color: 'var(--gen-neutru)',
   },
   {
     id: 'scoala',
-    title: 'Casa Gramaticii (Școala)',
+    title: 'Cartea gramaticii',
     subtitle: 'Cei 5 Meșteri ai Vorbirii și Detectorul de Cuvinte',
     folkTag: 'Vatra Satului',
-    icon: '🏫',
+    icon: folkIcon('book', 22),
     x: '56.5%',
     y: '16.5%',
     color: 'var(--walnut)',
@@ -52,9 +53,9 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'cas',
     title: 'Podul „A cui? Cui?”',
-    subtitle: 'Genitivul românesc: „casa bunicii”, nu „casa la bunica”',
+    subtitle: '„Casa bunicii”, nu „casa la bunica”',
     folkTag: 'Pârâul Iute',
-    icon: '🪵',
+    icon: folkIcon('bridge', 22),
     x: '58%',
     y: '31%',
     color: 'var(--walnut)',
@@ -63,9 +64,9 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'art',
     title: 'Moara cu Articole',
-    subtitle: 'Articolul hotărât (-ul, -a, -le) și capcanele prepozițiilor',
+    subtitle: 'Sfârșitul cuvintelor (-ul, -a, -le)',
     folkTag: 'Valea Morii',
-    icon: '🌾',
+    icon: folkIcon('mill', 22),
     x: '70.5%',
     y: '35%',
     color: 'var(--gold-bell)',
@@ -74,9 +75,9 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   {
     id: 'cli',
     title: 'Ecoul din Munte',
-    subtitle: 'Dublarea clitică și prepoziția „pe”: „L-am văzut pe Ion”',
+    subtitle: '„L-am văzut pe Ion” — când punem „pe”',
     folkTag: 'Vârful Ecou',
-    icon: '⛰️',
+    icon: folkIcon('mountain', 22),
     x: '27%',
     y: '34%',
     color: 'var(--gen-masculin)',
@@ -86,29 +87,29 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
     title: 'Grădina cu Genuri',
     subtitle: 'Testul un/doi, o/două și un/două pentru fructe și flori',
     folkTag: 'Livadă Mândră',
-    icon: '🧺',
-    x: '64%',
-    y: '58%',
+    icon: folkIcon('basket', 22),
+    x: '65%',
+    y: '56%',
     color: 'var(--gen-feminin)',
     domain: 'genuri',
   },
   {
     id: 'sub',
-    title: 'Poteca lui Să',
-    subtitle: 'Puntea conjunctivului: „vreau să merg”, „pot să ajut”',
+    title: 'Poteca lui „să”',
+    subtitle: '„Vreau să merg”, „pot să ajut”',
     folkTag: 'Pasul de Munte',
-    icon: '🪨',
-    x: '42%',
-    y: '61%',
+    icon: folkIcon('stones', 22),
+    x: '41%',
+    y: '59%',
     color: 'var(--gen-neutru)',
     domain: 'subjunctiv',
   },
   {
     id: 'clq',
-    title: 'Vânătorul de Englezisme',
-    subtitle: 'Vânăm expresii traduse mot-à-mot: „am 8 ani”, „are sens”',
+    title: 'Spune pe românește',
+    subtitle: '„Am 8 ani”, „are sens” — expresii pe românește',
     folkTag: 'Piscul Vulturilor',
-    icon: '🦅',
+    icon: folkIcon('eagle', 22),
     x: '23%',
     y: '64%',
     color: 'var(--gen-masculin)',
@@ -116,12 +117,12 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
   },
   {
     id: 'pos',
-    title: 'Fântâna Posesivelor',
-    subtitle: 'Articolul posesiv: „un prieten al meu”, „o carte a mea”',
+    title: 'Fântâna lui „al, a, ai, ale”',
+    subtitle: '„Un prieten al meu”, „o carte a mea”',
     folkTag: 'Câmpia Fântânii',
-    icon: '🪣',
-    x: '53%',
-    y: '68%',
+    icon: folkIcon('well', 22),
+    x: '50%',
+    y: '71%',
     color: 'var(--clay-terracotta)',
   },
   {
@@ -129,20 +130,20 @@ export const ROMANIA_MAP_PINS: MapStationPin[] = [
     title: 'Târgul de Numere',
     subtitle: 'Regula de la 20 în sus cu „DE”: „douăzeci de mere”',
     folkTag: 'Târgul Mare',
-    icon: '⚖️',
-    x: '61%',
-    y: '77%',
+    icon: folkIcon('scales', 22),
+    x: '69%',
+    y: '79%',
     color: 'var(--walnut-light)',
     domain: 'numere',
   },
   {
     id: 'agr',
     title: 'Atelierul de Culori',
-    subtitle: 'Acordul adjectivelor și topica: substantivul înaintea culorii',
+    subtitle: '„Mașina roșie”, „casa mare” — culoarea după cuvânt',
     folkTag: 'Boieria de Lut',
-    icon: '🎨',
-    x: '35%',
-    y: '83%',
+    icon: folkIcon('palette', 22),
+    x: '34%',
+    y: '84%',
     color: 'var(--gen-feminin)',
   },
 ];
@@ -171,7 +172,7 @@ export class RomaniaMap {
         <div class="map-topbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #FFFDF9; border: 1.5px solid var(--linen-dark); border-radius: 16px; padding: 10px 16px;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <h2 style="font-family: var(--font-serif); font-size: 19px; color: var(--walnut); margin: 0; display: flex; align-items: center; gap: 8px;">
-              <span>🗺️</span> Harta României Mioritice
+              ${folkIcon('map', 20)} Harta satului
             </h2>
             <span style="font-size: 12px; color: #7C6A58;">
               · Alege un joc din sat
@@ -180,16 +181,16 @@ export class RomaniaMap {
 
           <div style="display: flex; align-items: center; gap: 8px;">
             <div style="background: var(--linen-pure); border: 1px solid var(--linen-dark); border-radius: 999px; padding: 2px; display: inline-flex;">
-              <button id="btnViewMap" class="map-view-toggle ${this.viewMode === 'map' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'map' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'map' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; cursor: pointer;">
-                🗺️ Harta
+              <button id="btnViewMap" class="map-view-toggle ${this.viewMode === 'map' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'map' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'map' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                ${folkIcon('map', 15)} Harta
               </button>
-              <button id="btnViewCards" class="map-view-toggle ${this.viewMode === 'cards' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'cards' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'cards' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 12px; cursor: pointer;">
-                📋 Listă
+              <button id="btnViewCards" class="map-view-toggle ${this.viewMode === 'cards' ? 'active' : ''}" style="border: none; background: ${this.viewMode === 'cards' ? 'var(--walnut)' : 'transparent'}; color: ${this.viewMode === 'cards' ? '#FFF' : 'var(--walnut)'}; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;">
+                ${folkIcon('games', 15)} Listă
               </button>
             </div>
 
-            <button id="btnHeroQuest" style="background: var(--linen-card); color: var(--walnut); border: 1.5px solid var(--gold-bell); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
-              <span>⚡</span> Antrenamentul Zilei (3 min)
+            <button id="btnHeroQuest" style="background: var(--linen-card); color: var(--walnut); border: 1.5px solid var(--gold-bell); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+              ${folkIcon('spark', 16)} Antrenamentul Zilei (3 min)
             </button>
           </div>
         </div>
@@ -248,7 +249,7 @@ export class RomaniaMap {
 
                 <!-- Pin Medallion -->
                 <div class="pin-medallion ${isSelected ? 'active-pulse' : ''}" style="border-color: ${pin.color};">
-                  <span style="font-size: 20px; line-height: 1;">${pin.icon}</span>
+                  <span style="display: inline-flex; align-items: center; justify-content: center; line-height: 1;">${pin.icon}</span>
                 </div>
 
                 <!-- Pin Label Pill -->
@@ -259,18 +260,6 @@ export class RomaniaMap {
             `;
           }).join('')}
 
-          <!-- Floating Map Medallion: Antrenamentul Zilei -->
-          <div 
-            id="mapCompassBadge"
-            style="position: absolute; top: 16px; left: 16px; background: rgba(255, 253, 248, 0.94); border: 2.5px solid var(--gold-bell); border-radius: var(--radius-md); padding: 8px 14px; box-shadow: 0 6px 16px rgba(0,0,0,0.18); cursor: pointer; display: flex; align-items: center; gap: 8px; backdrop-filter: blur(4px); z-index: 15; transition: transform 0.15s ease;"
-          >
-            <span style="font-size: 24px;">🧭</span>
-            <div>
-              <div style="font-size: 11px; font-weight: 800; color: #8A6500; text-transform: uppercase;">Misiunea de azi</div>
-              <div style="font-family: var(--font-serif); font-size: 14px; font-weight: bold; color: var(--walnut);">⚡ Antrenamentul Zilei (3 min)</div>
-            </div>
-          </div>
-
         </div>
 
         <!-- Selected Pin Info Drawer / Floating Sheet -->
@@ -279,7 +268,7 @@ export class RomaniaMap {
             ? `
           <div class="map-pin-drawer" style="background: var(--linen-pure); border-top: 2px solid var(--walnut); padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; animation: floatIn 0.2s ease;">
             <div style="display: flex; align-items: center; gap: 14px;">
-              <span style="font-size: 38px; background: #FFF; border: 2px solid ${selectedPin.color}; border-radius: var(--radius-md); padding: 6px 12px;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: #FFF; border: 2px solid ${selectedPin.color}; border-radius: var(--radius-md);">
                 ${selectedPin.icon}
               </span>
               <div>

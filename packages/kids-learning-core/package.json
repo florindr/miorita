@@ -1,0 +1,20 @@
+{
+  "name": "@atelier/kids-learning-core",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared edge security, Cloudflare D1 auth/sync, Gemini proxy, browser profile isolation, learning-science pedagogy, and Socratic companion primitives for Clawey 11+ and Miorita.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./edge": "./src/edge.ts",
+    "./ai": "./src/ai.ts",
+    "./client": "./src/client.ts",
+    "./pedagogy": "./src/pedagogy.ts",
+    "./companion": "./src/companion.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "sync:consumers": "node scripts/sync-consumers.mjs"
+  }
+}

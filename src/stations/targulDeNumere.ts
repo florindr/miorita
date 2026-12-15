@@ -18,6 +18,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const NUMBER_ITEMS: NumberItem[] = NUMBER_BANK.slice(0, 4);
@@ -216,7 +219,7 @@ export class TargulDeNumereStation {
           <div class="round-complete-icon">⚖️ 🎉 🍎</div>
           <h3>Cântărire Încheiată cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cântărit și numărat corect toate cele 5 comenzi de la Târgul de Numere!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cântărit și numărat corect toate cele 5 comenzi de la Târgul de Numere!
           </p>
 
           <div class="round-stats-box">
@@ -346,11 +349,14 @@ export class TargulDeNumereStation {
       this.score += 15;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'numere', true);
+      const curId = this.getCurrentItem().id;
+      recordSrsAttempt(curId, 'NUM', true);
+      void MioritaDB.recordAttempt({ itemId: curId, category: 'NUM', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Târg!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${correctPhrase}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Târg!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${correctPhrase}</strong>!`,
           score: this.score,
         });
       } else {
@@ -378,6 +384,9 @@ export class TargulDeNumereStation {
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'numere', false);
+      const curId = this.getCurrentItem().id;
+      recordSrsAttempt(curId, 'NUM', false);
+      void MioritaDB.recordAttempt({ itemId: curId, category: 'NUM', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${hint} Încearcă din nou!`,
         score: this.score,

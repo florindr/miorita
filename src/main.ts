@@ -20,8 +20,10 @@ import { CaietulLuiTataModal } from './components/caietulLuiTata';
 import { CasaGramaticiiModal } from './components/casaGramaticii';
 import { RomaniaMap } from './components/romaniaMap';
 import { SidebarNav } from './components/sidebarNav';
+import { folkIcon } from './components/folkIcons';
 import { sound } from './audio/synth';
 import { SyncEngine } from './storage/syncEngine';
+import { MioritaDB } from './storage/db';
 import { SyncStatusBadge } from './components/syncStatusBadge';
 
 import { FamilyAuth, AVATAR_MAP } from './auth/familyAuth';
@@ -37,8 +39,17 @@ FamilyAuth.init();
 SyncEngine.init();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+let activeSyncBadge: SyncStatusBadge | null = null;
+let activeHud: MioritaHud | null = null;
+let activeStationInstance: { destroy?: () => void } | null = null;
 
 function initApp() {
+  activeSyncBadge?.destroy();
+  activeSyncBadge = null;
+  activeHud?.destroy();
+  activeHud = null;
+  activeStationInstance?.destroy?.();
+  activeStationInstance = null;
   if (!FamilyAuth.hasCompletedSetup()) {
     document.title = 'Miorița — Satul cuvintelor românești';
     const splash = new WelcomeSplash(app, () => {
@@ -51,24 +62,36 @@ function initApp() {
 }
 
 function renderGameApp() {
+  activeSyncBadge?.destroy();
+  activeSyncBadge = null;
+  activeHud?.destroy();
+  activeHud = null;
+  activeStationInstance?.destroy?.();
+  activeStationInstance = null;
   const activeChild = FamilyAuth.getActiveProfile();
-  document.title = `Miorița — Pentru ${escapeHtml(activeChild.name)}`;
+  document.title = `Miorița — Pentru ${activeChild.name}`;
   let currentStation: ActiveStation = 'tutore_agentic';
-  let globalScore = parseInt(localStorage.getItem(`miorita_score_${activeChild.id}`) || (activeChild.id === 'prof_tudor' ? localStorage.getItem('miorita_score') : null) || '0', 10);
+  let globalScore = parseInt(
+    readScopedStorage('miorita_stitches', activeChild.id) ||
+      localStorage.getItem(`miorita_score_${activeChild.id}`) ||
+      (activeChild.id === 'prof_tudor' ? localStorage.getItem('miorita_score') : null) ||
+      '0',
+    10
+  );
 
   app.innerHTML = `
     <header class="app-header">
       <div class="brand-wrapper">
-        <button id="btnHeaderMenu" class="mobile-menu-btn" style="background: var(--linen-card); border: 2px solid var(--walnut-light); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; font-size: 18px; color: var(--walnut); display: none;" title="Meniu Ateliere">
+        <button id="btnHeaderMenu" class="mobile-menu-btn" style="background: var(--linen-card); border: 2px solid var(--walnut-light); border-radius: var(--radius-sm); min-width: 48px; min-height: 48px; padding: 8px 12px; cursor: pointer; font-size: 18px; color: var(--walnut); display: none;" title="Meniu Ateliere">
           ☰
         </button>
         <div class="mascot-avatar" id="mascotAvatar" style="display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; cursor:pointer;" title="Miorița">
-          <img src="/art/mascot.jpg" alt="Miorița" style="width:100%; height:100%; object-fit:cover; object-position: 25% 15%; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <img src="/art/mascot.jpg" alt="Miorița" style="width:100%; height:100%; object-fit:cover; object-position: center 22%; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
           <span style="display:none; font-size:30px;">🐑</span>
         </div>
         <div class="brand-text">
           <h1>Miorița</h1>
-          <p>Satul cuvintelor românești • <span id="brandChildTarget">Pentru ${activeChild.name}</span></p>
+          <p>Satul cuvintelor românești • <span id="brandChildTarget">Pentru ${escapeHtml(activeChild.name)}</span></p>
         </div>
       </div>
       
@@ -76,11 +99,11 @@ function renderGameApp() {
         <div id="syncBadgeRoot"></div>
 
         <div class="score-badge">
-          <span class="bell-icon">🔔</span>
-          <span>Ochiuri: <span id="scoreDisplay">${globalScore}</span></span>
+          <span class="bell-icon">${folkIcon('stitch', 18)}</span>
+          <span>Cusături: <span id="scoreDisplay">${globalScore}</span></span>
         </div>
 
-        <button id="btnProfileSwitch" style="background: var(--linen-card); border: 1.5px solid var(--walnut-light); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--walnut); display: flex; align-items: center; gap: 6px;" title="Schimbă profilul copilului sau intră în zona părinților">
+        <button id="btnProfileSwitch" style="background: var(--linen-card); border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--walnut); display: flex; align-items: center; gap: 6px;" title="Schimbă profilul copilului sau intră în zona părinților">
           <span id="activeChildAvatar">${AVATAR_MAP[activeChild.avatar]?.icon || '🐑'}</span>
           <span id="activeChildName">${escapeHtml(activeChild.name)} (${activeChild.age} ani)</span>
           <span style="font-size: 10px; color: var(--walnut);">▼</span>
@@ -88,7 +111,7 @@ function renderGameApp() {
       </div>
   </header>
 
-  ${renderStitchBand(24)}
+  <div class="header-folk-band">${renderStitchBand(24)}</div>
 
   <!-- Minimalist Layout: Left Sidebar + Calm Main Stage -->
   <div class="miorita-app-layout">
@@ -126,12 +149,14 @@ const brandChildTarget = document.querySelector<HTMLSpanElement>('#brandChildTar
 
 // Initialize Sync Status Badge
 const syncBadge = new SyncStatusBadge();
+activeSyncBadge = syncBadge;
 syncBadgeRoot.appendChild(syncBadge.getElement());
 
 // Initialize Socratic Mascot HUD
 const hud = new MioritaHud({
   initialPrompt: `Bună, ${escapeHtml(activeChild.name)}! Eu sunt <strong>Miorița</strong>. Alege un loc din sat și hai să ne jucăm cu vorbele românești!`
 });
+activeHud = hud;
 hudRoot.appendChild(hud.getElement());
 
 mascotAvatar.addEventListener('click', () => {
@@ -143,12 +168,22 @@ function updateScore(points: number) {
   const child = FamilyAuth.getActiveProfile();
   localStorage.setItem(`miorita_score_${child.id}`, globalScore.toString());
   scoreDisplay.textContent = globalScore.toString();
+  const rows = Math.min(12, Math.floor(globalScore / 15) + 3);
+  let unlockedMotifs: string[] = [];
+  try {
+    unlockedMotifs = JSON.parse(readScopedStorage('miorita_unlocked_motifs', child.id) || '[]');
+  } catch {
+    unlockedMotifs = [];
+  }
+  void MioritaDB.saveRug({ stitchCount: globalScore, unlockedMotifs, rows }, child.id)
+    .then(() => SyncEngine.syncNow())
+    .catch(() => {});
 }
 
 function refreshActiveChildUI() {
   const child = FamilyAuth.getActiveProfile();
   document.title = `Miorița — Pentru ${child.name}`;
-  globalScore = parseInt(localStorage.getItem(`miorita_score_${child.id}`) || '0', 10);
+  globalScore = parseInt(readScopedStorage('miorita_stitches', child.id) || localStorage.getItem(`miorita_score_${child.id}`) || '0', 10);
   scoreDisplay.textContent = globalScore.toString();
   if (activeChildAvatar) activeChildAvatar.textContent = AVATAR_MAP[child.avatar]?.icon || '🐑';
   if (activeChildName) activeChildName.textContent = `${child.name} (${child.age} ani)`;
@@ -184,6 +219,16 @@ function openCaietulLuiTata() {
       () => {},
       () => {
         initApp();
+      }
+,
+      {
+        onOpenCaiet: () => openCaietulLuiTata(),
+        onOpenYearPlan: () => {
+          currentStation = 'scoala';
+          sidebar.setActiveStation('scoala');
+          hudRoot.style.display = 'none';
+          openCasaGramaticii(true, 'plan_agentic');
+        },
       }
     );
     (famModal as any).activeTab = 'parent';
@@ -268,7 +313,6 @@ function refreshHeaderCampfireAndScore() {
 }
 
 let lastStationScore = 0;
-let activeStationInstance: { destroy?: () => void } | null = null;
 
 function applyStationScore(reportedScore: number) {
   const safeScore = Number.isFinite(reportedScore) ? reportedScore : 0;
@@ -441,7 +485,7 @@ function loadStation(station: ActiveStation, lessonNumber?: number) {
     agrStation.render(stationRoot);
   } else if (station === 'stana') {
     hud.say(
-      'Iată <strong>Covorul tău românesc</strong>! Fiecare exercițiu rezolvat adaugă fire și modele de lăvicer.'
+      'Iată <strong>Covorul tău românesc</strong>! Fiecare exercițiu rezolvat adaugă fire și modele tradiționale.'
     );
     const stana = new StanaMioriteiStation(globalScore);
     activeStationInstance = stana;

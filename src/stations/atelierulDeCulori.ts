@@ -7,6 +7,8 @@
 import { sound } from '../audio/synth';
 import { shuffleArray } from '../utils/shuffle';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 import { escapeHtml } from '../utils/html';
 
 export interface AgreementItem {
@@ -186,6 +188,8 @@ export class AtelierulDeCuloriStation {
           btn.style.background = '#E8F5E9';
 
           this.score += 10;
+          recordSrsAttempt(item.id, 'AGR', true);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: 'AGR', correct: true }, FamilyAuth.getActiveProfile().id);
           this.onStateChange({
             prompt: `Superb! 🎨 Haina se potrivește de minune: «${item.authenticRom}»!`,
             score: this.score
@@ -197,8 +201,10 @@ export class AtelierulDeCuloriStation {
           }, 1200);
         } else {
           sound.playGentleNudge();
-          btn.style.borderColor = 'var(--gen-feminin)';
-          btn.style.background = '#FFEBEE';
+          btn.style.borderColor = 'var(--gold-bell)';
+          btn.style.background = '#FFF6E0';
+          recordSrsAttempt(item.id, 'AGR', false);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: 'AGR', correct: false }, FamilyAuth.getActiveProfile().id);
 
           this.onStateChange({
             prompt: `Aproape! 🎨 ${item.hint}`,
@@ -215,15 +221,15 @@ export class AtelierulDeCuloriStation {
       <section class="station-card">
         <div class="round-complete-stage">
           <div class="round-complete-icon">🎨 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>Bravo, <strong>${childName}</strong>! Ai potrivit toate cele ${AGREEMENT_ITEMS.length} expresii din Atelierul de Culori.</p>
           <div class="round-stats-box">
-            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Scor rundă</span><span class="round-stat-val">${this.score} ⭐</span></div>
             <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
           </div>
           <div class="round-actions-row">
-            <button id="btnNextRound" class="btn-round-next">🎨 Rond Nou (${AGREEMENT_ITEMS.length} Potriviri) ➔</button>
-            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+            <button id="btnNextRound" class="btn-round-next">🎨 Rundă nouă (${AGREEMENT_ITEMS.length} Potriviri) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia runda</button>
           </div>
         </div>
       </section>

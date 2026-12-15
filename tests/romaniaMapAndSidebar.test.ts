@@ -104,8 +104,8 @@ describe('Left Vertical Sidebar Navigation (Clawey-style Atelier Rail)', () => {
 
     assert.ok(container.innerHTML.includes('miorita-sidebar-panel'));
     assert.ok(container.innerHTML.includes('mobile-bottom-nav'));
-    assert.ok(container.innerHTML.includes('Harta României'));
-    assert.ok(container.innerHTML.includes('Caietul lui Tata'));
+    assert.ok(container.innerHTML.includes('Harta satului'));
+    assert.ok(container.innerHTML.includes('Părinți &amp; Caiet') || container.innerHTML.includes('Părinți & Caiet'));
 
     // Test setActiveStation
     sidebar.setActiveStation('gen');

@@ -5,6 +5,8 @@
 
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 import { escapeHtml } from '../utils/html';
 
 export interface PossessiveItem {
@@ -147,12 +149,12 @@ export class FantanaPosesivelorStation {
           </button>
         </div>
 
-        <!-- Podul Englez -->
+        <!-- Podul Englez (Non-spoiler before answering; reveals specific explanation on tap) -->
         <div class="bridge-box">
           <span class="bridge-flag">🇬🇧</span>
           <div>
-            <strong>Capcana lui „a friend”: </strong>
-            <span>${item.englishBridge}</span>
+            <strong>Pont · English Tip: </strong>
+            <span id="posBridgeText">In Romanian, "of mine / of yours" changes to match the noun's gender and number — never just copy English "a"!</span>
           </div>
         </div>
 
@@ -184,6 +186,11 @@ export class FantanaPosesivelorStation {
     if (this.isAdvancing) return;
     const item = this.getCurrentItem();
 
+    const bridgeTextEl = container.querySelector<HTMLElement>('#posBridgeText');
+    if (bridgeTextEl) {
+      bridgeTextEl.textContent = item.englishBridge;
+    }
+
     if (selectedBucket === item.correctBucket) {
       // SUCCESS!
       this.isAdvancing = true;
@@ -196,6 +203,8 @@ export class FantanaPosesivelorStation {
       slot.style.borderStyle = 'solid';
 
       this.score += 15;
+      recordSrsAttempt(item.id, 'POS', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'POS', correct: true }, FamilyAuth.getActiveProfile().id);
 
       this.onStateChange({
         prompt: `Excelent! Zicem: <strong>${item.fullSentence}</strong>! Găleata «${selectedBucket}» s-a potrivit la fântână!`,
@@ -211,6 +220,8 @@ export class FantanaPosesivelorStation {
     } else {
       // Socratic Nudge
       sound.playGentleNudge();
+      recordSrsAttempt(item.id, 'POS', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'POS', correct: false }, FamilyAuth.getActiveProfile().id);
       btn.classList.add('shake');
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
@@ -227,15 +238,15 @@ export class FantanaPosesivelorStation {
       <section class="station-card">
         <div class="round-complete-stage">
           <div class="round-complete-icon">🪣 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>Bravo, <strong>${childName}</strong>! Ai scos toate cele ${POSSESSIVE_ITEMS.length} găleți din Fântâna cu Al-A-Ai-Ale!</p>
           <div class="round-stats-box">
-            <div class="round-stat-pill"><span>Scor Rond</span><span class="round-stat-val">${this.score} ⭐</span></div>
+            <div class="round-stat-pill"><span>Scor rundă</span><span class="round-stat-val">${this.score} ⭐</span></div>
             <div class="round-stat-pill"><span>Ronduri</span><span class="round-stat-val">${this.roundCount} 🧵</span></div>
           </div>
           <div class="round-actions-row">
-            <button id="btnNextRound" class="btn-round-next">🪣 Rond Nou (${POSSESSIVE_ITEMS.length} Găleți) ➔</button>
-            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia Acest Rond</button>
+            <button id="btnNextRound" class="btn-round-next">🪣 Rundă nouă (${POSSESSIVE_ITEMS.length} Găleți) ➔</button>
+            <button id="btnReplayRound" class="btn-round-replay">🔄 Reia runda</button>
           </div>
         </div>
       </section>

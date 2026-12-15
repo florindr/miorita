@@ -17,6 +17,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const SUBJUNCTIVE_ITEMS: SubjunctiveItem[] = SUBJUNCTIVE_BANK.slice(0, 4);
@@ -202,7 +205,7 @@ export class PotecaLuiSaStation {
           <div class="round-complete-icon">🪨 🎉 🐑</div>
           <h3>Pârâul a Fost Trecut cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai sărit pe toate cele 5 pietre fermecate „SĂ”, iar Miorița a ajuns teafără pe celălalt mal!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai sărit pe toate cele 5 pietre fermecate „SĂ”, iar Miorița a ajuns teafără pe celălalt mal!
           </p>
 
           <div class="round-stats-box">
@@ -302,11 +305,13 @@ export class PotecaLuiSaStation {
       this.score += 15;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'subjunctiv', true);
+      recordSrsAttempt(item.id, 'SUB', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'SUB', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou pe Potecă!</strong> ${profile.name}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.fullCorrect}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou pe Potecă!</strong> ${escapeHtml(profile.name)}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${item.fullCorrect}</strong>!`,
           score: this.score,
         });
       } else {
@@ -335,6 +340,8 @@ export class PotecaLuiSaStation {
       this.scheduleTimeout(() => btn.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'subjunctiv', false);
+      recordSrsAttempt(item.id, 'SUB', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'SUB', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${item.hint}`,
         score: this.score,

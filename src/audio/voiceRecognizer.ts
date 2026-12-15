@@ -72,14 +72,50 @@ export function evaluateSpeechHypotheses(
   return { matched: false, matchedHypothesis: hypotheses[0] || '', confidence: 0.3 };
 }
 
+interface SpeechRecognitionAlternativeLike {
+  transcript?: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike | undefined;
+}
+
+interface SpeechRecognitionEventLike {
+  results?: { [index: number]: SpeechRecognitionResultLike | undefined };
+}
+
+interface BrowserSpeechRecognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+interface WindowWithSpeechRecognition extends Window {
+  SpeechRecognition?: new () => BrowserSpeechRecognition;
+  webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+}
+
 export class VoiceRecognizer {
-  private recognition: any = null;
+  private recognition: BrowserSpeechRecognition | null = null;
   private isListening = false;
   private unclearAttempts = 0;
 
+  private getSpeechRecognitionCtor(): (new () => BrowserSpeechRecognition) | undefined {
+    if (typeof window === 'undefined') return undefined;
+    const win = window as WindowWithSpeechRecognition;
+    return win.SpeechRecognition || win.webkitSpeechRecognition;
+  }
+
   public isSupported(): boolean {
-    if (typeof window === 'undefined') return false;
-    return Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+    return Boolean(this.getSpeechRecognitionCtor());
   }
 
   public getUnclearAttempts(): number {
@@ -116,7 +152,8 @@ export class VoiceRecognizer {
     }
 
     try {
-      const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRec = this.getSpeechRecognitionCtor();
+      if (!SpeechRec) return;
       this.recognition = new SpeechRec();
       this.recognition.lang = 'ro-RO';
       this.recognition.continuous = false;
@@ -125,7 +162,7 @@ export class VoiceRecognizer {
 
       this.isListening = true;
 
-      this.recognition.onresult = (event: any) => {
+      this.recognition.onresult = (event: SpeechRecognitionEventLike) => {
         const resultItem = event.results?.[0];
         if (!resultItem) return;
 
@@ -138,8 +175,9 @@ export class VoiceRecognizer {
 
         const hypotheses: string[] = [];
         for (let i = 0; i < resultItem.length; i++) {
-          if (resultItem[i]?.transcript) {
-            hypotheses.push(resultItem[i].transcript);
+          const tr = resultItem[i]?.transcript;
+          if (tr) {
+            hypotheses.push(tr);
           }
         }
 

@@ -17,6 +17,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const CASE_ITEMS: CaseItem[] = CASE_BANK.slice(0, 5);
@@ -206,7 +209,7 @@ export class PodulCuiStation {
           <div class="round-complete-icon">🪵 🎉 🐑</div>
           <h3>Podul a Fost Reparat cu Bravură!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai fixat toate cele 5 scânduri la pod, iar Miorița a trecut cu bine pârâul spre căsuța Bunicii!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai fixat toate cele 5 scânduri la pod, iar Miorița a trecut cu bine pârâul spre căsuța Bunicii!
           </p>
 
           <div class="round-stats-box">
@@ -310,11 +313,13 @@ export class PodulCuiStation {
       const fullPhrase = item.correctAnswer;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'cui', true);
+      recordSrsAttempt(item.id, 'CAS', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CAS', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>URA! Nivel Nou la Pod!</strong> ${profile.name}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${fullPhrase}</strong>!`,
+          prompt: `🎉 <strong>URA! Nivel Nou la Pod!</strong> ${escapeHtml(profile.name)}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${fullPhrase}</strong>!`,
           score: this.score,
         });
       } else {
@@ -344,6 +349,8 @@ export class PodulCuiStation {
       dropZone.classList.add('shake');
 
       AdaptiveEngine.recordAttempt(profileId, 'cui', false);
+      recordSrsAttempt(item.id, 'CAS', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CAS', correct: false }, profileId);
 
       this.scheduleTimeout(() => {
         dropZone.classList.remove('shake');

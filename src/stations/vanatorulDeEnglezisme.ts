@@ -16,6 +16,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 // Backward-compatibility export
 export const CALQUE_ITEMS: CalqueItem[] = CALQUE_BANK.slice(0, 5);
@@ -199,7 +202,7 @@ export class VanatorulDeEnglezismeStation {
           <div class="round-complete-icon">🦅 🎉 🏹</div>
           <h3>Vânătoare Încheiată cu Succes!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai ochit și corectat toate cele 5 capcane din engleză din această rundă!
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai ochit și corectat toate cele 5 capcane din engleză din această rundă!
           </p>
 
           <div class="round-stats-box">
@@ -219,7 +222,7 @@ export class VanatorulDeEnglezismeStation {
 
           <div class="round-actions-row">
             <button id="btnNextRound" class="btn-round-next">
-              🦅 Rond Nou (Alte 5 Englezisme) ➔
+              🦅 Rundă nouă (Alte 5 Englezisme) ➔
             </button>
             <button id="btnReplayRound" class="btn-round-replay">
               🔄 Reia Această Vânătoare
@@ -295,16 +298,18 @@ export class VanatorulDeEnglezismeStation {
       this.score += 20;
 
       const result = AdaptiveEngine.recordAttempt(profileId, 'englezisme', true);
+      recordSrsAttempt(item.id, 'CLQ', true);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLQ', correct: true }, profileId);
 
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>Nivel Nou la Vânătoare!</strong> ${profile.name}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem curat românește: <strong>${item.authenticRom}</strong>!`,
+          prompt: `🎉 <strong>Nivel Nou la Vânătoare!</strong> ${escapeHtml(profile.name)}, ai avansat la <strong>${nextTier.badge}</strong>! Zicem curat românește: <strong>${item.authenticRom}</strong>!`,
           score: this.score,
         });
       } else {
         this.onStateChange({
-          prompt: `Excelent, ${profile.name}! Zicem: <strong>${item.authenticRom}</strong>! Ai ochit englezismul!`,
+          prompt: `Excelent, ${escapeHtml(profile.name)}! Zicem: <strong>${item.authenticRom}</strong>! Ai ochit englezismul!`,
           score: this.score,
         });
       }
@@ -328,6 +333,8 @@ export class VanatorulDeEnglezismeStation {
       this.scheduleTimeout(() => btnElement.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'englezisme', false);
+      recordSrsAttempt(item.id, 'CLQ', false);
+      void MioritaDB.recordAttempt({ itemId: item.id, category: 'CLQ', correct: false }, profileId);
       this.onStateChange({
         prompt: `Atenție! ${item.hint}`,
         score: this.score,

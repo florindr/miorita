@@ -47,6 +47,7 @@ interface MockState {
   profiles: Array<Record<string, any>>;
   sessions: Array<Record<string, any>>;
   syncDomains: Array<Record<string, any>>;
+  rateLimits: Map<string, { count: number; window_start: number; updated_at: number }>;
   queries: string[];
 }
 
@@ -87,6 +88,10 @@ function createMockD1(state: MockState): D1Database {
               ) as T) || null
             );
           }
+          if (s.includes('FROM rate_limits WHERE bucket_key = ?')) {
+            const [key] = params as [string];
+            return ((state.rateLimits.get(key) as unknown as T) || null);
+          }
           return null;
         },
         async all<T = Record<string, unknown>>() {
@@ -120,9 +125,20 @@ function createMockD1(state: MockState): D1Database {
             const [tokenHash, fid, expiresAt, createdAt] = params as any[];
             state.sessions.push({ token_hash: tokenHash, family_id: fid, expires_at: expiresAt, created_at: createdAt });
           } else if (s.startsWith('UPDATE families SET parent_pin_hash')) {
-            const [pinHash, fid] = params as any[];
+            const pinHash = params[0] as string;
+            const fid = params[params.length - 1] as string;
             const fam = state.families.find((f) => f.id === fid);
             if (fam) fam.parent_pin_hash = pinHash;
+          } else if (s.startsWith('INSERT INTO rate_limits')) {
+            const [key, count, windowStart, updatedAt] = params as [string, number, number, number];
+            state.rateLimits.set(key, { count, window_start: windowStart, updated_at: updatedAt });
+          } else if (s.startsWith('UPDATE rate_limits SET count = count + 1')) {
+            const [updatedAt, key] = params as [number, string];
+            const row = state.rateLimits.get(key);
+            if (row) {
+              row.count += 1;
+              row.updated_at = updatedAt;
+            }
           } else if (s.startsWith('INSERT INTO profile_sync_deltas')) {
             const [fid, pid, app, dom, ver, payload, clientAt, updatedAt] = params as any[];
             const existing = state.syncDomains.find(
@@ -182,6 +198,7 @@ describe('Wave 3 — Server Crypto, Google RS256 Verification, CORS & API Securi
           updated_at: 2000,
         },
       ],
+      rateLimits: new Map(),
       queries: [],
     };
     env = {
@@ -387,6 +404,51 @@ describe('Wave 3 — Server Crypto, Google RS256 Verification, CORS & API Securi
     assert.equal(data.conflicts.length, 1);
     assert.equal(data.conflicts[0].serverVersion, 5);
     assert.equal(data.conflicts[0].serverPayload.stitchCount, 120);
+  });
+
+  it('auth/google never assigns default PIN 1234 and verify-pin initializes unset PIN via D1', async () => {
+    const demoEnv: Env = { ...env, ALLOW_DEMO_AUTH: 'true' };
+    const authRes = await googleAuthPost({
+      request: new Request('https://miorita.pages.dev/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ demoUser: { email: 'newparent@example.com', name: 'New Parent' } }),
+      }),
+      env: demoEnv,
+    });
+    assert.equal(authRes.status, 200);
+    const authBody: any = await authRes.json();
+    assert.equal(authBody.family.hasPin, false, 'New Google family must not default to PIN 1234');
+
+    const newFam = state.families.find((f) => f.id === authBody.family.id)!;
+    assert.ok(String(newFam.parent_pin_hash).startsWith('unset$'));
+    state.sessions.push({
+      token_hash: await hashToken('new-parent-token'),
+      family_id: newFam.id,
+      expires_at: Date.now() + 60000,
+    });
+
+    const res1234 = await verifyPinPost({
+      request: new Request('https://miorita.pages.dev/api/auth/verify-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer new-parent-token' },
+        body: JSON.stringify({ familyId: newFam.id, pin: '1234' }),
+      }),
+      env,
+    });
+    assert.equal(res1234.status, 400);
+
+    const resInit = await verifyPinPost({
+      request: new Request('https://miorita.pages.dev/api/auth/verify-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer new-parent-token' },
+        body: JSON.stringify({ familyId: newFam.id, newPin: '7890' }),
+      }),
+      env,
+    });
+    assert.equal(resInit.status, 200);
+    assert.ok(String(newFam.parent_pin_hash).startsWith('pbkdf2$'));
+    assert.ok(state.rateLimits.has(`pin:${newFam.id}`), 'Rate limit bucket must persist in D1 rate_limits table');
   });
 
   it('tutor/chat rejects oversized payloads with 413', async () => {

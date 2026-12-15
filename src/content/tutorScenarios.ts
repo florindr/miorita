@@ -78,8 +78,13 @@ const THEME_FLAVOR: Record<string, { placeRo: string; heroRo: string; prizeRo: s
 export function buildTutorScenario(
   focusCategory: string,
   secondaryCategory: string,
-  themeId: string
+  themeId: string,
+  childName?: string
 ): TutorSessionScenario {
+  const safeChild = (childName || '').trim();
+  const bravoChild = safeChild ? `Bravo, ${safeChild}!` : 'Bravo!';
+  const professorTitle = safeChild ? `Profesorul ${safeChild}` : 'Profesorul de Azi';
+  const childPlanRo = safeChild ? `Planul tău, ${safeChild},` : 'Planul tău';
   const topicMeta =
     TUTOR_TOPIC_CATALOG.find((t) => t.id === themeId) || TUTOR_TOPIC_CATALOG[0];
   const flavor = THEME_FLAVOR[themeId] || THEME_FLAVOR.minecraft;
@@ -101,7 +106,7 @@ export function buildTutorScenario(
               {
                 labelRo: '🚂 un tren, două trenuri',
                 isCorrect: true,
-                mioritaRecastRo: 'Bravo, Tudor! Trenul este neutru: un tren la început, două trenuri când sunt mai multe!',
+                mioritaRecastRo: `${bravoChild} Trenul este neutru: un tren la început, două trenuri când sunt mai multe!`,
               },
               {
                 labelRo: '🚂 un tren, doi trenuri',
@@ -141,7 +146,7 @@ export function buildTutorScenario(
         },
         roleReversalWidget: {
           type: 'RoleReversalDetector',
-          titleRo: 'Profesorul Tudor: Prinde greșeala de gen a Mioriței!',
+          titleRo: `${professorTitle}: Prinde greșeala de gen a Mioriței!`,
           category: 'GEN',
           mioritaQuoteWords: ['Am', 'găsit', 'un', 'carte', 'secretă', 'în', 'turn!'],
           mistakeWordIndices: [2, 3],
@@ -201,7 +206,7 @@ export function buildTutorScenario(
             ],
           },
           {
-            mioritaSpeechRo: `Planul lui Tudor pentru a lua ${flavor.prizeRo} este foarte deștept!`,
+            mioritaSpeechRo: `${childPlanRo} pentru a lua ${flavor.prizeRo} este foarte deștept!`,
             questionRo: 'Cum spunem în română pentru „It makes sense”?',
             expectedVoiceTargets: ['are sens', 'planul are sens'],
             choices: [
@@ -235,7 +240,7 @@ export function buildTutorScenario(
         },
         roleReversalWidget: {
           type: 'RoleReversalDetector',
-          titleRo: 'Profesorul Tudor: Miorița a tradus din engleză!',
+          titleRo: `${professorTitle}: Miorița a tradus din engleză!`,
           category: 'CLQ',
           mioritaQuoteWords: ['Mă', 'duc', 'să', 'iau', 'un', 'duș', 'cald!'],
           mistakeWordIndices: [3, 4, 5],
@@ -308,7 +313,7 @@ export function buildTutorScenario(
         },
         roleReversalWidget: {
           type: 'RoleReversalDetector',
-          titleRo: 'Profesorul Tudor: Unde a uitat Miorița puntea „să”?',
+          titleRo: `${professorTitle}: Unde a uitat Miorița puntea „să”?`,
           category: 'SUB',
           mioritaQuoteWords: ['Îmi', 'place', 'desenez', 'hărți', 'de', 'munte!'],
           mistakeWordIndices: [1, 2],
@@ -358,7 +363,7 @@ export function buildTutorScenario(
               {
                 labelRo: '🏡 casa bunicii',
                 isCorrect: true,
-                mioritaRecastRo: 'Bravo, Tudor! Terminația „-ii” arată a cui este casa: „casa bunicii”!',
+                mioritaRecastRo: `${bravoChild} Terminația „-ii” arată a cui este casa: „casa bunicii”!`,
               },
               {
                 labelRo: '🏡 casa la bunica',
@@ -400,7 +405,7 @@ export function buildTutorScenario(
         },
         roleReversalWidget: {
           type: 'RoleReversalDetector',
-          titleRo: 'Profesorul Tudor: Prinde greșeala Mioriței!',
+          titleRo: `${professorTitle}: Prinde greșeala Mioriței!`,
           category: 'CAS',
           mioritaQuoteWords: ['Am', 'dus', 'cartea', 'la', 'fata', 'la', 'școală!'],
           mistakeWordIndices: [3, 4],

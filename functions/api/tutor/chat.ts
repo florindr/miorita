@@ -2,7 +2,7 @@
 import { MioritaTutorProxy } from '../../../src/ai/mioritaTutorProxy';
 import {
   Env,
-  checkRateLimit,
+  checkRateLimitDurable,
   corsPreflightResponse,
   jsonResponse,
   requireSession,
@@ -18,7 +18,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
   const auth = await requireSession(request, env);
   if (auth.error) return auth.error;
 
-  const rl = checkRateLimit(`tutor:${auth.session.familyId}`, 30, 60 * 60 * 1000);
+  const rl = await checkRateLimitDurable(env, `tutor:${auth.session.familyId}`, 30, 60 * 60 * 1000);
   if (!rl.allowed) {
     return jsonResponse(
       { error: 'Rate limit exceeded for tutor requests.', retryAfterSec: rl.retryAfterSec },
@@ -47,6 +47,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       ...payload,
       messages: sanitizedMessages,
       tudorInput: String(payload.tudorInput || '').slice(0, MAX_INPUT_CHARS),
+      childName: String(payload.childName || 'Copil').trim().slice(0, 40) || 'Copil',
     };
 
     const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';

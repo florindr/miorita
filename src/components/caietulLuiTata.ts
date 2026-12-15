@@ -5,6 +5,13 @@ import {
   GrammarProficiencyStore,
   CUMULATIVE_NUGGET_LADDER,
 } from '../storage/grammarProficiencyStore';
+import {
+  ALL_CATEGORIES,
+  PracticeBufferStore,
+  TIER_BADGES,
+} from '../storage/practiceBufferStore';
+import { CATEGORY_LABELS } from '../content/pocPracticeEngine';
+import { getUnitForPracticeCount } from '../content/practiceComposer';
 import { sound } from '../audio/synth';
 import { FamilyAuth } from '../auth/familyAuth';
 import { escapeHtml } from '../utils/html';
@@ -81,6 +88,9 @@ export class CaietulLuiTataModal {
     const latestSession = tutorState.recentSessions[0];
     const spiral = GrammarProficiencyStore.getSpiralState();
     const activeNugget = GrammarProficiencyStore.getCurrentNuggetSpec();
+    const activeChildName = escapeHtml(FamilyAuth.getActiveProfile().name || 'copil');
+    const v4State = PracticeBufferStore.getState();
+    const v4UnitInfo = getUnitForPracticeCount(v4State.completedPractices);
 
     this.container.innerHTML = `
       <div style="position: fixed; inset: 0; background: rgba(43, 38, 34, 0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;">
@@ -89,22 +99,22 @@ export class CaietulLuiTataModal {
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--linen-dark); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-family: var(--font-serif); font-size: 22px; color: var(--walnut); margin: 0;">
-                📓 Caietul lui Tata & Controlul Planului
+                📓 Caietul Părintelui
               </h2>
               <p style="font-size: 12px; color: #7C6A58; margin: 2px 0 0 0;">
-                Pepita activă pentru ${escapeHtml(FamilyAuth.getActiveProfile().name || 'copil')}: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
+                Lecția activă pentru ${escapeHtml(FamilyAuth.getActiveProfile().name || 'copil')}: <strong>${activeNugget.titleRo}</strong> (Pasul ${spiral.repInCurrentNugget + 1}/3)
               </p>
             </div>
-            <button id="btnCloseCaiet" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 50%; width: 36px; height: 36px; font-size: 16px; cursor: pointer;">✕</button>
+            <button id="btnCloseCaiet" style="background: var(--linen-card); border: 1.5px solid var(--walnut); border-radius: 50%; width: 48px; height: 48px; min-width: 48px; min-height: 48px; font-size: 18px; cursor: pointer;">✕</button>
           </div>
 
           <!-- Parent Tabs -->
           <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--linen-dark); padding-bottom: 10px;">
-            <button type="button" class="caiet-tab-btn" data-caiet-tab="jurnal" style="background: ${this.activeTab === 'jurnal' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'jurnal' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
-              ✏️ Jurnal de Greșeli & Recast (${entries.length})
+            <button type="button" class="caiet-tab-btn" data-caiet-tab="jurnal" style="background: ${this.activeTab === 'jurnal' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'jurnal' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
+              ✏️ Ce mai exersăm (${entries.length})
             </button>
-            <button type="button" class="caiet-tab-btn" data-caiet-tab="plan" style="background: ${this.activeTab === 'plan' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'plan' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
-              🧭 Cele 10 Pepite & Planul de 1 An
+            <button type="button" class="caiet-tab-btn" data-caiet-tab="plan" style="background: ${this.activeTab === 'plan' ? 'var(--walnut)' : 'var(--linen-card)'}; color: ${this.activeTab === 'plan' ? '#FFF' : 'var(--walnut)'}; border: 1.5px solid var(--walnut-light); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;">
+              🧭 Cele 10 lecții & Planul de 1 an
             </button>
           </div>
 
@@ -112,15 +122,38 @@ export class CaietulLuiTataModal {
             this.activeTab === 'plan'
               ? `
             <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <strong style="font-size: 14px; color: var(--walnut);">
+                    🎯 Practica Mixtă pe 1 An: ${escapeHtml(v4UnitInfo.unit.titleRo)} (${v4State.completedPractices} / 120 practici)
+                  </strong>
+                  <span style="font-size: 12px; font-weight: 700; color: #7C6A58;">
+                    ${TIER_BADGES[PracticeBufferStore.getOverallTier()].icon} ${escapeHtml(TIER_BADGES[PracticeBufferStore.getOverallTier()].labelRo)}
+                  </span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;">
+                  ${ALL_CATEGORIES.map((cat) => {
+                    const entry = v4State.categoryMastery[cat];
+                    const badge = TIER_BADGES[entry.tier];
+                    return `
+                      <div style="background: #FFFFFF; border: 1px solid var(--linen-dark); border-radius: 10px; padding: 8px 10px; font-size: 12px;">
+                        <div style="font-weight: 800; color: var(--walnut);">${escapeHtml(CATEGORY_LABELS[cat].ro)}</div>
+                        <div style="color: ${badge.color}; font-weight: 700; margin-top: 2px;">${badge.icon} Nivelul ${entry.tier}/4 (${entry.totalCorrect}/${entry.totalAttempts})</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--linen-card); border: 1.5px solid var(--linen-dark); border-radius: 12px; padding: 14px 16px;">
                 <div>
-                  <strong style="font-size: 14px; color: var(--walnut);">Progresul Cumulativ pe Pepite (${spiral.masteredNuggets.length} / 10 stăpânite)</strong>
-                  <div style="font-size: 12px; color: #6E6259;">Alege orice pepită de mai jos pentru a o seta ca lecție curentă pentru Tudor:</div>
+                  <strong style="font-size: 14px; color: var(--walnut);">Progresul pe lecții (${spiral.masteredNuggets.length} / 10 stăpânite)</strong>
+                  <div style="font-size: 12px; color: #6E6259;">Alege orice lecție de mai jos pentru a o seta ca lecție curentă pentru ${activeChildName}:</div>
                 </div>
                 ${
                   this.options?.onOpenFullSyllabus
                     ? `
-                  <button type="button" id="btnOpenFullSyllabusFromCaiet" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; color: var(--walnut); cursor: pointer;">
+                  <button type="button" id="btnOpenFullSyllabusFromCaiet" style="background: #FFF; border: 1.5px solid var(--walnut); border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 12px; font-weight: 800; color: var(--walnut); cursor: pointer;">
                     🗓️ Vezi Programa Detaliată (96 Lecții) ➔
                   </button>
                 `
@@ -152,9 +185,9 @@ export class CaietulLuiTataModal {
                         type="button"
                         class="parent-select-nugget-btn"
                         data-nugget-idx="${n.nuggetIndex}"
-                        style="background: ${isCurrent ? 'var(--gold-bell)' : 'var(--walnut)'}; color: #FFF; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;"
+                        style="background: ${isCurrent ? 'var(--gold-bell)' : 'var(--walnut)'}; color: #FFF; border: none; border-radius: 999px; min-height: 48px; padding: 10px 16px; font-size: 12px; font-weight: 800; cursor: pointer;"
                       >
-                        ${isCurrent ? 'Pepita Activă' : 'Activează ➔'}
+                        ${isCurrent ? 'Lecția activă' : 'Activează ➔'}
                       </button>
                     </div>
                   `;
@@ -178,7 +211,7 @@ export class CaietulLuiTataModal {
                   <span style="font-weight: 700; color: #1E5B99;">„${escapeHtml(latestSession.parolaDeCina)}”</span>
                 </div>
               `
-                  : `<div style="font-size: 12px; color: #6E6259; margin-top: 4px;">Greșelile prinse de Miorița și cele adăugate de tine apar mai jos și sunt prioritizate automat în pepite.</div>`
+                  : `<div style="font-size: 12px; color: #6E6259; margin-top: 4px;">Greșelile prinse de Miorița și cele adăugate de tine apar mai jos și sunt prioritizate automat în lecții.</div>`
               }
             </div>
 
@@ -190,7 +223,7 @@ export class CaietulLuiTataModal {
               
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                 <div>
-                  <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Ce a zis Tudor:</label>
+                  <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Ce a zis ${activeChildName}:</label>
                   <input type="text" id="inputSaid" placeholder="ex: casa la bunica" style="width: 100%; padding: 9px 12px; border: 1.5px solid var(--walnut-light); border-radius: 8px; font-size: 14px;" />
                 </div>
                 <div>
@@ -249,7 +282,7 @@ export class CaietulLuiTataModal {
                 📊 Tehnica Recasting la Cină (Fără corectare directă)
               </h3>
               <p style="font-size: 12px; color: #5C4E43; line-height: 1.45; margin: 0;">
-                Când Tudor spune <em>„Mergem la casa la bunica?”</em>, răspunde-i natural: <em>„Da, mergem <strong>la casa bunicii</strong>!”</em> — fără să îi spui că a greșit.
+                Când ${activeChildName} spune <em>„Mergem la casa la bunica?”</em>, răspunde-i natural: <em>„Da, mergem <strong>la casa bunicii</strong>!”</em> — fără să îi spui că a greșit.
               </p>
             </div>
           `

@@ -1,7 +1,14 @@
-// src/storage/profileScope.ts — Per-child profile localStorage scoping with legacy migration for Tudor
+// src/storage/profileScope.ts — Per-child profile localStorage scoping via @atelier/kids-learning-core
+import { ProfileScope } from '@atelier/kids-learning-core/client';
 import { FamilyAuth } from '../auth/familyAuth';
 
 export const DEFAULT_PROFILE_ID = 'prof_tudor';
+
+const scope = new ProfileScope({
+  keyStrategy: 'suffix',
+  defaultProfileId: DEFAULT_PROFILE_ID,
+  legacyRootProfileIds: [DEFAULT_PROFILE_ID],
+});
 
 export function getActiveProfileId(): string {
   try {
@@ -12,20 +19,13 @@ export function getActiveProfileId(): string {
 }
 
 export function scopedKey(baseKey: string, profileId?: string): string {
-  const pid = profileId || getActiveProfileId();
-  return `${baseKey}__${pid}`;
+  return scope.resolveKey(baseKey, profileId || getActiveProfileId());
 }
 
 export function readScopedStorage(baseKey: string, profileId?: string): string | null {
   if (typeof localStorage === 'undefined') return null;
-  const pid = profileId || getActiveProfileId();
   try {
-    const scoped = localStorage.getItem(scopedKey(baseKey, pid));
-    if (scoped !== null) return scoped;
-    if (pid === DEFAULT_PROFILE_ID) {
-      return localStorage.getItem(baseKey);
-    }
-    return null;
+    return scope.readItem(localStorage, baseKey, profileId || getActiveProfileId());
   } catch {
     return null;
   }
@@ -33,9 +33,8 @@ export function readScopedStorage(baseKey: string, profileId?: string): string |
 
 export function writeScopedStorage(baseKey: string, value: string, profileId?: string): void {
   if (typeof localStorage === 'undefined') return;
-  const pid = profileId || getActiveProfileId();
   try {
-    localStorage.setItem(scopedKey(baseKey, pid), value);
+    scope.writeItem(localStorage, baseKey, value, profileId || getActiveProfileId());
   } catch {
     // Ignore storage quota errors
   }
@@ -43,9 +42,8 @@ export function writeScopedStorage(baseKey: string, value: string, profileId?: s
 
 export function removeScopedStorage(baseKey: string, profileId?: string): void {
   if (typeof localStorage === 'undefined') return;
-  const pid = profileId || getActiveProfileId();
   try {
-    localStorage.removeItem(scopedKey(baseKey, pid));
+    scope.removeItem(localStorage, baseKey, profileId || getActiveProfileId());
   } catch {
     // Ignore
   }

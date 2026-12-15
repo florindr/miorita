@@ -3,6 +3,7 @@
 // Allows choosing either the Daily Quick Quest (5 prioritized items) or any of the 10 Quest Sets (10 items each).
 
 import { sound } from '../audio/synth';
+import { MioritaDB } from '../storage/db';
 import { getDueCards, getSrsCards, recordSrsAttempt } from '../storage/srs';
 import { FamilyAuth } from '../auth/familyAuth';
 import { getCaietEntries } from '../components/caietulLuiTata';
@@ -46,9 +47,9 @@ export class AntrenamentulZileiStation {
         dynamicItems.push({
           id: 'CAIET-' + (entry.id || idx),
           setId: 0,
-          setName: 'Caietul lui Tata',
+          setName: 'Caietul Părintelui',
           category: (entry.category as any) || 'CLQ',
-          badge: '📓 Din Caietul lui Tata',
+          badge: '📓 Din Caietul Părintelui',
           title: 'Capcană de acasă',
           situation: 'Când vorbim în familie:',
           englishTrap: entry.said,
@@ -192,6 +193,7 @@ export class AntrenamentulZileiStation {
           }
 
           recordSrsAttempt(item.id, item.category, true);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: item.category, correct: true });
           this.sessionScore += 20;
           this.correctCount++;
 
@@ -208,11 +210,12 @@ export class AntrenamentulZileiStation {
           this.pendingTimers.add(t);
         } else {
           sound.playGentleNudge();
-          btn.style.borderColor = '#C0292B';
-          btn.style.background = '#FDE8E8';
+          btn.style.borderColor = '#D9822B';
+          btn.style.background = '#FFF6E8';
           btn.disabled = true;
           btn.style.opacity = '0.65';
           recordSrsAttempt(item.id, item.category, false);
+          void MioritaDB.recordAttempt({ itemId: item.id, category: item.category, correct: false });
 
           if (feedbackEl) {
             feedbackEl.style.display = 'block';
@@ -277,7 +280,7 @@ export class AntrenamentulZileiStation {
             Alege Alt Set 📜
           </button>
           <button id="btnBackToVillage" style="background: var(--walnut); color: #FFF; border: none; border-radius: 999px; padding: 14px 28px; font-family: var(--font-serif); font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: var(--soft-shadow);">
-            Harta Satului 🗺️
+            Harta satului 🗺️
           </button>
         </div>
       </section>

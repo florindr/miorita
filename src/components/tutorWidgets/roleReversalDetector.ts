@@ -106,7 +106,7 @@ export class RoleReversalDetectorWidget {
           this.caught
             ? `
           <div class="profesor-stamp-box">
-            <div class="stamp-badge">✅ REPARAT DE PROFESORUL TUDOR</div>
+            <div class="stamp-badge">✅ REPARAT DE PROFESORUL ${escapeHtml(FamilyAuth.getActiveProfile().name || 'MIC').toUpperCase()}</div>
             <div class="stamp-comparison">
               <span class="stamp-old">„${escapeHtml(this.config.mistakePhraseRo)}”</span>
               <span class="stamp-arrow">➔</span>

@@ -16,6 +16,9 @@ import {
   TIER_METAS,
 } from '../storage/adaptiveEngine';
 import { FamilyAuth } from '../auth/familyAuth';
+import { escapeHtml } from '../utils/html';
+import { recordSrsAttempt } from '../storage/srs';
+import { MioritaDB } from '../storage/db';
 
 export interface GenderWord {
   singular: string;
@@ -185,7 +188,7 @@ export class GradinaCuGenuriStation {
 
         <!-- Progress Woven Band -->
         <div class="progress-container">
-          <span>Progres rond ${this.roundCount}: ${this.currentIndex + 1} / ${this.currentBatch.length}</span>
+          <span>Progres runda ${this.roundCount}: ${this.currentIndex + 1} / ${this.currentBatch.length}</span>
           <div class="progress-dots">
             ${this.currentBatch
               .map(
@@ -217,9 +220,9 @@ export class GradinaCuGenuriStation {
 
         <div class="round-complete-stage">
           <div class="round-complete-icon">🧺 🎉</div>
-          <h3>Rond Încheiat cu Bravură!</h3>
+          <h3>Rundă reușită!</h3>
           <p>
-            Bravo, <strong>${childName}</strong>! Ai cules și potrivit toate cele 6 cuvinte din acest rond din Grădina cu Genuri.
+            Bravo, <strong>${escapeHtml(childName)}</strong>! Ai cules și potrivit toate cele 6 cuvinte din această rundă din Grădina cu Genuri.
           </p>
 
           <div class="round-stats-box">
@@ -239,10 +242,10 @@ export class GradinaCuGenuriStation {
 
           <div class="round-actions-row">
             <button id="btnNextRound" class="btn-round-next">
-              🌱 Rond Nou (Alte 6 Cuvinte) ➔
+              🌱 Rundă nouă (Alte 6 Cuvinte) ➔
             </button>
             <button id="btnReplayRound" class="btn-round-replay">
-              🔄 Reia Acest Rond
+              🔄 Reia runda
             </button>
           </div>
         </div>
@@ -345,6 +348,8 @@ export class GradinaCuGenuriStation {
 
       // Update adaptive difficulty state
       const result = AdaptiveEngine.recordAttempt(profileId, 'genuri', true);
+      recordSrsAttempt(word.id, 'GEN', true);
+      void MioritaDB.recordAttempt({ itemId: word.id, category: 'GEN', correct: true }, profileId);
 
       // Speak counting rule
       const ruleSpoken =
@@ -357,7 +362,7 @@ export class GradinaCuGenuriStation {
       if (result.promoted) {
         const nextTier = TIER_METAS[result.currentLevel];
         this.onStateChange({
-          prompt: `🎉 <strong>URA! Nivel Nou deblocat!</strong> ${profile.name}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${ruleSpoken}</strong>.`,
+          prompt: `🎉 <strong>URA! Nivel Nou deblocat!</strong> ${escapeHtml(profile.name)}, ai promovat la <strong>${nextTier.badge}</strong>! Zicem: <strong>${ruleSpoken}</strong>.`,
           score: this.score,
         });
       } else {
@@ -388,6 +393,8 @@ export class GradinaCuGenuriStation {
       this.scheduleTimeout(() => wordCard?.classList.remove('shake'), 450);
 
       AdaptiveEngine.recordAttempt(profileId, 'genuri', false);
+      recordSrsAttempt(word.id, 'GEN', false);
+      void MioritaDB.recordAttempt({ itemId: word.id, category: 'GEN', correct: false }, profileId);
       this.onStateChange({
         prompt: `Aproape! ${word.hint} Încearcă din nou!`,
         score: this.score,
